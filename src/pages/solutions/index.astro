@@ -1,0 +1,56 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { solutionCategories } from "../../data/solutions";
+
+const description = "Explore AI security use cases, industry workflows, and compliance evidence for the agents your teams run.";
+---
+
+<SiteLayout title="Solutions" description={description}>
+  <section class="site-hero">
+    <div class="wrap solutions-hero">
+      <div>
+        <p class="site-kicker">Solutions</p>
+        <h1>Know what your <span class="hl">AI agents</span> can reach</h1>
+        <p class="lede">Find the agents your teams run, see where their permissions lead, and keep the evidence behind each fix.</p>
+        <div class="site-actions">
+          <a class="btn" href="/#demo">Get a demo</a>
+          <a class="link" href="/solutions/use-cases/">Explore use cases <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <img src="/assets/img/w/robot-keys.webp" alt="" width="720" height="687" decoding="async" />
+    </div>
+  </section>
+
+  <section class="site-section" aria-labelledby="solutions-heading">
+    <div class="wrap">
+      <h2 id="solutions-heading">Where do you want to start?</h2>
+      <ul class="site-grid" role="list">
+        {solutionCategories.map((category) => (
+          <li class="site-card">
+            <h3><a class="link" href={`/solutions/${category.slug}/`}>{category.label} <span aria-hidden="true">→</span></a></h3>
+            <p>{category.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .solutions-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 32%);
+    align-items: center;
+    gap: clamp(24px, 5vw, 64px);
+  }
+
+  .solutions-hero img {
+    width: min(100%, 310px);
+    margin-inline: auto;
+  }
+
+  @media (max-width: 720px) {
+    .solutions-hero { grid-template-columns: 1fr; }
+    .solutions-hero img { width: min(65%, 220px); }
+  }
+</style>

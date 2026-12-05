@@ -1,0 +1,49 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { solutionCategories } from "../../../data/solutions";
+
+export function getStaticPaths() {
+  return solutionCategories.flatMap((category) => category.pages.map((page) => ({
+    params: { section: category.slug, slug: page.slug },
+    props: { category, page },
+  })));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { category, page } = Astro.props;
+---
+
+<SiteLayout title={page.label} description={page.description}>
+  <section class="site-hero">
+    <div class="wrap">
+      <p class="site-kicker">
+        <a href="/solutions/">Solutions</a> <span aria-hidden="true">/</span>
+        <a href={`/solutions/${category.slug}/`}>{category.label}</a> <span aria-hidden="true">/</span> {page.label}
+      </p>
+      <h1>{page.title}</h1>
+      <p class="lede">{page.description}</p>
+    </div>
+  </section>
+
+  <div class="site-section">
+    <div class="wrap">
+      <div class="site-prose">
+        {page.sections.map((section) => (
+          <section>
+            <h2>{section.heading}</h2>
+            <p>{section.text}</p>
+          </section>
+        ))}
+      </div>
+      <div class="site-actions">
+        <a class="btn" href="/#demo">Get a demo</a>
+        <a class="link" href={page.reference.href}>{page.reference.label} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  .site-prose section + section { margin-top: 32px; }
+</style>

@@ -1,0 +1,55 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const plans = [
+  {
+    name: 'Free',
+    price: '$0',
+    description: 'See where to start with your first AI agent.',
+    action: 'Join the free waitlist',
+    href: '/early-access/?plan=free',
+    primary: false,
+  },
+  {
+    name: 'Startup',
+    price: '$1,000',
+    description: 'For teams shipping AI features and figuring out who owns the fixes.',
+    action: 'Ask about Startup',
+    href: '/early-access/?plan=startup',
+    primary: true,
+  },
+  {
+    name: 'Enterprise',
+    price: '$5,000',
+    description: 'For security teams reviewing agents across multiple teams and environments.',
+    action: 'Talk to us about Enterprise',
+    href: '/early-access/?plan=enterprise',
+    primary: false,
+  },
+];
+---
+
+<SiteLayout title="Pricing" description="Explore Zasp's Free, Startup and Enterprise plans for AI agent security.">
+  <section class="site-hero">
+    <div class="wrap">
+      <p class="site-kicker">Pricing</p>
+      <h1>Find your Zasp plan</h1>
+      <p class="lede">Start with one agent or bring us the whole inventory. If you're still working out which plan fits, tell us how your team uses AI.</p>
+    </div>
+  </section>
+  <section class="site-section" aria-label="Plans">
+    <div class="wrap">
+      <div class="site-grid">
+        {plans.map(plan => (
+          <article class:list={['site-card', 'site-plan', { 'site-plan-primary': plan.primary }]}>
+            <h2>{plan.name}</h2>
+            <div class="site-price">{plan.price}</div>
+            <p>{plan.description}</p>
+            <a class:list={['btn', 'btn-sm', { 'btn-ghost': !plan.primary }]} href={plan.href}>{plan.action}</a>
+          </article>
+        ))}
+      </div>
+      <p class="site-plans-note">For billing terms and plan details, send us the plan you're considering.</p>
+    </div>
+  </section>
+</SiteLayout>

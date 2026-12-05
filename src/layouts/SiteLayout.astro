@@ -1,0 +1,48 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/classic.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noIndex?: boolean;
+}
+
+const { title, description, noIndex = false } = Astro.props;
+const pageTitle = title.startsWith('Zasp |') ? title : `${title} | Zasp`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL('/assets/img/w/hero-pipeline.webp', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex" />}
+    {!noIndex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content="Zasp" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="w" id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1"><slot /></main>
+    <SiteFooter />
+    <script>
+      import '../scripts/site';
+      import '../scripts/forms';
+      import '../scripts/analytics';
+    </script>
+  </body>
+</html>

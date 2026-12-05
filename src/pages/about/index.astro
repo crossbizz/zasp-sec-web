@@ -1,0 +1,30 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { docsUrl } from '../../lib/site';
+---
+
+<SiteLayout title="About" description="Zasp builds AI agent security tools for teams that need to see what their agents can reach and verify the fixes they make.">
+  <section class="site-hero">
+    <div class="wrap site-hero-split">
+      <div>
+        <p class="site-kicker">About Zasp</p>
+        <h1>You should know what your agents can reach.</h1>
+        <p class="lede">A few lines of code can give an AI agent the keys to a database, a cloud account or the tools your team uses every day. Zasp helps you see where those permissions lead.</p>
+      </div>
+      <img src="/assets/img/w/robot-keys.webp" alt="" width="720" height="687" />
+    </div>
+  </section>
+  <section class="site-section">
+    <div class="wrap">
+      <div class="site-prose">
+        <h2>Start with the access you already have</h2>
+        <p>Connect a supported source with read-only credentials. Zasp can discover agents, show which tools and identities they use, and give your team the evidence behind a finding.</p>
+        <p>That evidence can carry through to the fix. For a covered workload, you can follow the change from a repository revision to the version running in production.</p>
+        <div class="site-actions">
+          <a class="btn" href="/#demo">Get a demo</a>
+          <a class="link" href={`${docsUrl}/introduction`}>Read the docs <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

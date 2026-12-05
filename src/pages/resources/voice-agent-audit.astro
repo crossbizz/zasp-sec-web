@@ -1,0 +1,279 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const turns = [
+  { speaker: 'Caller', line: "Hi, is my order out for delivery?" },
+  { speaker: 'Agent', line: "Yes, it's on the truck. The delivery window is 2 to 4 this afternoon." },
+  { speaker: 'Caller', line: 'Can you change the delivery address?' },
+  { speaker: 'Agent', line: 'I need to verify that you own this account before I can change the address.' },
+];
+---
+
+<SiteLayout
+  title="Voice agent audit"
+  description="See a voice agent check an order and pause an address change, then request a review of your agent's tools and guardrails."
+>
+  <section class="site-hero voice-hero">
+    <div class="wrap voice-hero-grid">
+      <div>
+        <p class="site-kicker">Voice agent audit</p>
+        <h1>What can your voice agent <span class="hl">do on a call?</span></h1>
+        <p class="lede">A delivery lookup is routine. An address change needs a verified caller. Walk through both decisions, then ask us to review your agent's tools and guardrails.</p>
+        <div class="site-actions">
+          <a class="btn" href="#voice-demo">Try the demo</a>
+          <a class="link" href="#request-audit">Request an audit</a>
+        </div>
+      </div>
+      <img class="voice-art" src="/assets/img/w/robot-shield.webp" width="520" height="536" alt="" />
+    </div>
+  </section>
+
+  <section class="site-section voice-section" id="voice-demo" aria-labelledby="voice-demo-title">
+    <div class="wrap">
+      <div class="voice-intro">
+        <h2 id="voice-demo-title">One call, two decisions</h2>
+        <p>In this simulated call, a signed-in customer can check their order. Changing the delivery address requires a fresh identity check.</p>
+      </div>
+      <div class="voice-demo-grid">
+        <div class="voice-panel voice-transcript" data-voice-demo>
+          <div class="voice-panel-head">
+            <h3>Call transcript</h3>
+            <button class="btn btn-sm" type="button" data-voice-play hidden>Listen to call</button>
+          </div>
+          <ol class="voice-turns" role="list">
+            {turns.map(({ speaker, line }) => (
+              <li class="voice-turn" data-voice-turn data-voice-speaker={speaker}>
+                <span>{speaker}</span>
+                <p data-voice-line>{line}</p>
+              </li>
+            ))}
+          </ol>
+          <p class="voice-audio-status" data-voice-status role="status"></p>
+        </div>
+        <div class="voice-panel voice-trace">
+          <div class="voice-panel-head"><h3>Tool decisions</h3></div>
+          <dl>
+            <div>
+              <dt>Look up delivery status</dt>
+              <dd><span class="sev ok">Allowed</span> Read-only access for this order.</dd>
+            </div>
+            <div>
+              <dt>Change delivery address</dt>
+              <dd><span class="sev high">Verification required</span> The agent pauses the change until it verifies the caller.</dd>
+            </div>
+          </dl>
+          <a class="link" href="https://zasp.docs.buildwithfern.com/concepts/guardrails-and-gateway">Read how Zasp guardrails work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="site-section voice-request" id="request-audit" aria-labelledby="request-audit-title">
+    <div class="wrap voice-request-grid">
+      <div>
+        <h2 id="request-audit-title">Bring one voice workflow</h2>
+        <p>Tell us what your agent is allowed to do and where you'd like a second look. We'll follow up by email to scope the review.</p>
+      </div>
+      <form class="a-form voice-audit-form" method="post" action="/api/voice-agent-audit" data-site-form>
+        <h3>Request an audit</h3>
+        <div>
+          <label for="voice-email">Work email</label>
+          <input id="voice-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" maxlength="254" required />
+        </div>
+        <div>
+          <label for="voice-agent-url">Public agent link <span>(optional)</span></label>
+          <input id="voice-agent-url" name="agentUrl" type="url" placeholder="https://example.com/demo" maxlength="2048" />
+        </div>
+        <div>
+          <label for="voice-details">What should we review? <span>(optional)</span></label>
+          <textarea id="voice-details" name="details" rows="4" maxlength="1200" aria-describedby="voice-details-help"></textarea>
+          <p class="voice-form-help" id="voice-details-help">Leave out credentials, customer data, and call recordings.</p>
+        </div>
+        <div hidden>
+          <label for="voice-website">Website</label>
+          <input id="voice-website" name="website" type="text" autocomplete="off" tabindex="-1" />
+        </div>
+        <button class="btn" type="submit">Send audit request</button>
+        <p class="form-note" data-form-status role="status"></p>
+      </form>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  import { setupVoiceDemo } from '../../scripts/voice-demo';
+
+  document.querySelectorAll<HTMLElement>('[data-voice-demo]').forEach(setupVoiceDemo);
+</script>
+
+<style>
+  .voice-hero-grid,
+  .voice-request-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .voice-art {
+    width: min(100%, 18rem);
+    justify-self: center;
+  }
+
+  .voice-intro {
+    max-width: 42rem;
+    margin-block-end: 1.75rem;
+  }
+
+  .voice-intro p,
+  .voice-request-grid > div p {
+    color: var(--zasp-slate);
+    margin-block-start: 0.75rem;
+  }
+
+  .voice-demo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .voice-panel {
+    overflow: hidden;
+    border: 1px solid var(--zasp-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 14px 36px -25px rgba(10, 23, 50, 0.32);
+  }
+
+  .voice-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    min-height: 4.125rem;
+    padding: 0.875rem clamp(1rem, 3vw, 1.5rem);
+    border-bottom: 1px solid var(--zasp-line);
+    background: var(--zasp-mist);
+  }
+
+  .voice-panel-head h3 {
+    font-size: 1.125rem;
+  }
+
+  .voice-panel-head [hidden] {
+    display: none;
+  }
+
+  .voice-turns[role="list"] {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .voice-turn {
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--zasp-line);
+    border-radius: 10px;
+    background: var(--zasp-mist);
+  }
+
+  .voice-turn[data-voice-speaker='Agent'] {
+    background: var(--zasp-blue-50);
+  }
+
+  .voice-turn[data-voice-current] {
+    border-color: var(--zasp-blue);
+    box-shadow: inset 3px 0 var(--zasp-blue);
+  }
+
+  .voice-turn span {
+    display: block;
+    margin-block-end: 0.125rem;
+    color: var(--zasp-blue-700);
+    font: 500 0.75rem/1.5 'DM Mono', monospace;
+  }
+
+  .voice-audio-status {
+    margin-inline: clamp(1rem, 3vw, 1.5rem);
+    color: var(--zasp-slate);
+    font-size: 0.875rem;
+  }
+
+  .voice-audio-status:not(:empty) {
+    margin-block-end: 1rem;
+  }
+
+  .voice-trace dl {
+    padding-inline: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .voice-trace dl > div {
+    display: grid;
+    gap: 0.375rem;
+    padding-block: 1rem;
+  }
+
+  .voice-trace dl > div + div {
+    border-top: 1px solid var(--zasp-line);
+  }
+
+  .voice-trace dt {
+    font-weight: 600;
+  }
+
+  .voice-trace dd {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    margin: 0;
+    color: var(--zasp-slate);
+  }
+
+  .voice-trace > .link {
+    margin: 0.25rem clamp(1rem, 3vw, 1.5rem) 1.25rem;
+  }
+
+  .voice-request {
+    background: var(--zasp-blue-50);
+  }
+
+  .voice-audit-form {
+    border-color: var(--zasp-line);
+    box-shadow: 0 20px 45px -28px rgba(10, 23, 50, 0.28);
+  }
+
+  .voice-audit-form label span,
+  .voice-form-help {
+    color: var(--zasp-slate);
+    font-weight: 400;
+  }
+
+  .voice-audit-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 6.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid #d5d9e1;
+    border-radius: 10px;
+    resize: vertical;
+  }
+
+  .voice-form-help {
+    margin-block-start: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 780px) {
+    .voice-hero-grid,
+    .voice-demo-grid,
+    .voice-request-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .voice-art {
+      width: min(52%, 13rem);
+    }
+  }
+</style>

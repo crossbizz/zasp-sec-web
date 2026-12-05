@@ -1,0 +1,88 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { publishedEntries } from '../../lib/editorial';
+
+const posts = await publishedEntries('blog');
+const topics = [...new Set(posts.map(({ data }) => data.topic))].sort();
+const description = 'Practical writing on AI agent permissions, MCP, and the work of getting a security fix into production.';
+---
+
+<SiteLayout title="Blog" description={description}>
+  <header class="site-hero">
+    <div class="wrap">
+      <a class="link site-kicker" href="/resources/">Resources</a>
+      <h1>Zasp <span class="hl">blog</span></h1>
+      <p class="lede">{description}</p>
+    </div>
+  </header>
+
+  <section class="site-section" aria-labelledby="blog-heading" data-article-filters>
+    <div class="wrap">
+      <h2 id="blog-heading">Articles</h2>
+      {posts.length > 0 ? (
+        <>
+          <div class="blog-filters" data-filter-controls hidden>
+            <label>
+              Search articles
+              <input type="search" data-filter-search placeholder="e.g. permissions" />
+            </label>
+            <label>
+              Topic
+              <select data-filter-topic>
+                <option value="">All topics</option>
+                {topics.map((topic) => <option value={topic}>{topic}</option>)}
+              </select>
+            </label>
+          </div>
+          <p class="sr-only" role="status" data-filter-count></p>
+          <p class="blog-empty" data-filter-empty hidden>No articles match those filters.</p>
+          <div class="site-grid blog-cards">
+            {posts.map((entry) => <ArticleCard entry={entry} />)}
+          </div>
+        </>
+      ) : (
+        <p class="blog-empty">Articles will appear here when they're published.</p>
+      )}
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  import { installArticleFilters } from '../../scripts/filters';
+  installArticleFilters();
+</script>
+
+<style>
+  .blog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .75rem 1rem;
+    margin-block: 1.25rem;
+  }
+  .blog-filters[hidden] {
+    display: none;
+  }
+  .blog-filters label {
+    display: grid;
+    gap: .35rem;
+    color: var(--zasp-navy);
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  .blog-filters input,
+  .blog-filters select {
+    min-width: 12rem;
+    min-height: 2.75rem;
+    padding: .55rem .75rem;
+    background: #fff;
+    color: var(--zasp-ink);
+    border: 1px solid var(--zasp-line);
+    border-radius: .5rem;
+    font-weight: 400;
+  }
+  .blog-cards, .blog-empty {
+    margin-block-start: 1.25rem;
+  }
+</style>

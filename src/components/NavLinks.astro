@@ -1,0 +1,26 @@
+---
+import { docsUrl, resourceLinks, solutionLinks } from '../lib/site';
+
+const { pathname } = Astro.url;
+const groups = [
+  { label: 'Solutions', href: '/solutions/', children: solutionLinks },
+  { label: 'Resources', href: '/resources/', children: resourceLinks },
+];
+const isCurrent = (href: string) => pathname === href ? 'page' : undefined;
+---
+
+<a href="/#path">Code to cloud</a>
+{groups.map(group => (
+  <details class="site-nav-group" data-nav-group>
+    <summary>{group.label}</summary>
+    <div class="site-nav-panel">
+      <a href={group.href} aria-current={isCurrent(group.href)}>{group.label} overview</a>
+      {group.children.map(link => (
+        <a href={link.href} aria-current={isCurrent(link.href)}>{link.label}</a>
+      ))}
+    </div>
+  </details>
+))}
+<a href="/pricing/" aria-current={isCurrent('/pricing/')}>Pricing</a>
+<a href="/about/" aria-current={isCurrent('/about/')}>About</a>
+<a href={`${docsUrl}/introduction`}>Docs</a>

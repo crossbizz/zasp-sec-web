@@ -1,0 +1,41 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { solutionCategories } from "../../../data/solutions";
+
+export function getStaticPaths() {
+  return solutionCategories.map((category) => ({
+    params: { section: category.slug },
+    props: { category },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { category } = Astro.props;
+---
+
+<SiteLayout title={category.label} description={category.description}>
+  <section class="site-hero">
+    <div class="wrap">
+      <p class="site-kicker"><a href="/solutions/">Solutions</a> <span aria-hidden="true">/</span> {category.label}</p>
+      <h1>{category.title}</h1>
+      <p class="lede">{category.description}</p>
+    </div>
+  </section>
+
+  <section class="site-section" aria-label={category.label}>
+    <div class="wrap">
+      <ul class="site-grid" role="list">
+        {category.pages.map((page) => (
+          <li class="site-card">
+            <h2><a class="link" href={`/solutions/${category.slug}/${page.slug}/`}>{page.label} <span aria-hidden="true">→</span></a></h2>
+            <p>{page.description}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="site-actions">
+        <a class="btn" href="/#demo">Get a demo</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

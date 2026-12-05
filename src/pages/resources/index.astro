@@ -1,0 +1,153 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { articleUrl, publishedEntries } from '../../lib/editorial';
+
+const [posts, news] = await Promise.all([publishedEntries('blog'), publishedEntries('news')]);
+const latestNews = news[0];
+const description = 'Read the Zasp docs, check which systems you can connect, or start a security review for your AI agent.';
+const docs = 'https://zasp.docs.buildwithfern.com';
+const resourceLinks = [
+  {
+    title: 'Documentation',
+    description: 'Connect your first source and see which agents Zasp finds.',
+    href: `${docs}/introduction`,
+  },
+  {
+    title: 'API reference',
+    description: 'Look up endpoints, authentication, and request formats.',
+    href: `${docs}/api/overview`,
+  },
+  {
+    title: 'Integrations',
+    description: 'Check what each provider exposes and what access Zasp needs.',
+    href: `${docs}/integrations/overview`,
+  },
+  {
+    title: 'Voice agent audit',
+    description: 'Hear a sample voice interaction and request an audit for your own agent.',
+    href: '/resources/voice-agent-audit/',
+  },
+];
+---
+
+<SiteLayout title="Resources" description={description}>
+  <header class="site-hero">
+    <div class="wrap resource-hero">
+      <div>
+        <h1>AI security <span class="hl">resources</span></h1>
+        <p class="lede">{description}</p>
+        <div class="site-actions">
+          <a class="btn" href={`${docs}/quickstart`}>Read the quickstart</a>
+          <a class="link" href="/blog/">Read the blog <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+      <img src="/assets/img/w/robot-keys.webp" width="720" height="687" alt="" />
+    </div>
+  </header>
+
+  <section class="site-section" aria-labelledby="reference-heading">
+    <div class="wrap">
+      <h2 id="reference-heading">Docs and tools</h2>
+      <div class="site-grid resource-cards">
+        {resourceLinks.map(({ title, description, href }) => (
+          <a class="site-card resource-card" href={href}>
+            <h3>{title} <span aria-hidden="true">&rarr;</span></h3>
+            <p>{description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="site-section resource-blog" aria-labelledby="resource-blog-heading">
+    <div class="wrap">
+      <div class="resource-heading">
+        <h2 id="resource-blog-heading">From the blog</h2>
+        <a class="link" href="/blog/">All articles <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="site-grid resource-posts">
+        {posts.slice(0, 3).map((entry) => <ArticleCard entry={entry} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="site-section" aria-labelledby="resource-news-heading">
+    <div class="wrap">
+      <div class="resource-heading">
+        <h2 id="resource-news-heading">Zasp news</h2>
+        <a class="link" href="/news/">All updates <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      {latestNews && (
+        <div class="news-preview">
+          <h3><a href={articleUrl(latestNews)}>{latestNews.data.title}</a></h3>
+          <p>{latestNews.data.description}</p>
+        </div>
+      )}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .resource-hero {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    gap: 1rem 2rem;
+  }
+  .resource-hero img {
+    width: 100%;
+    max-width: 20rem;
+    justify-self: center;
+    margin-block: -2rem;
+  }
+  .resource-cards, .resource-posts {
+    margin-block-start: 1.25rem;
+  }
+  .resource-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .resource-card {
+    display: block;
+    text-decoration: none;
+  }
+  .resource-card h3 span {
+    color: var(--zasp-blue);
+    margin-inline-start: .2rem;
+    font-size: .85em;
+  }
+  .resource-card:hover h3, .news-preview a:hover {
+    color: var(--zasp-blue);
+  }
+  .resource-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem 1.25rem;
+  }
+  .resource-blog {
+    background: var(--zasp-mist);
+  }
+  .news-preview {
+    margin-block-start: 1.2rem;
+    max-width: 64ch;
+  }
+  .news-preview h3 a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+  }
+  .news-preview p {
+    color: var(--zasp-slate);
+    margin-block-start: .4rem;
+  }
+  @media (max-width: 680px) {
+    .resource-hero {
+      grid-template-columns: 1fr;
+    }
+    .resource-hero img {
+      width: min(55%, 14rem);
+      margin-block: -.5rem -1.5rem;
+    }
+  }
+</style>

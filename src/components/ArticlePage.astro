@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { formatArticleDate, type Article } from '../lib/editorial';
+
+interface Props {
+  entry: Article;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const label = entry.collection === 'blog' ? 'Blog' : 'News';
+---
+
+<SiteLayout title={data.title} description={data.description}>
+  <article>
+    <header class="site-hero">
+      <div class="wrap">
+        <a class="link article-back" href={`/${entry.collection}/`}>
+          <span aria-hidden="true">&larr;</span> {label}
+        </a>
+        <h1>{data.title}</h1>
+        <p class="lede">{data.description}</p>
+        <p class="article-date">
+          <time datetime={data.date}>{formatArticleDate(data.date)}</time>
+        </p>
+      </div>
+    </header>
+    <div class="site-section">
+      <div class="wrap">
+        <div class="site-prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+</SiteLayout>
+
+<style>
+  .article-back {
+    margin-block-end: 1.25rem;
+  }
+  .article-date {
+    margin-block-start: 1.25rem;
+    color: var(--zasp-slate);
+    font-size: .9rem;
+  }
+</style>
