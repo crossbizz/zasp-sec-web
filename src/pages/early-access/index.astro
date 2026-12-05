@@ -1,0 +1,38 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+
+<SiteLayout title="Early access" description="Join the Zasp early-access waitlist.">
+  <section class="site-hero">
+    <div class="wrap">
+      <h1>Join Zasp early access</h1>
+      <p class="lede">Leave your work email so we can reach you about access or plan details.</p>
+    </div>
+  </section>
+  <section class="site-section site-section-wash">
+    <div class="wrap">
+      <form class="a-form site-form" method="post" action="/api/waitlist" data-site-form>
+        <input type="hidden" name="source" value="early-access" />
+        <div hidden>
+          <label for="access-website">Website</label>
+          <input id="access-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div>
+          <label for="access-email">Work email</label>
+          <input id="access-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required />
+        </div>
+        <div>
+          <label for="access-plan">Which plan are you considering?</label>
+          <select id="access-plan" name="interest" data-plan>
+            <option value="">Still deciding</option>
+            <option value="free">Free</option>
+            <option value="startup">Startup</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
+        </div>
+        <button class="btn" type="submit">Join the waitlist</button>
+        <p data-form-status role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,32 @@
+{
+  "name": "zasp-sec-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && tsc -p functions/tsconfig.json && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "cf:dev": "npm run build && wrangler d1 migrations apply WAITLIST_DB --local && wrangler pages dev dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "7.4.1",
+    "posthog-js": "^1.457.11"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

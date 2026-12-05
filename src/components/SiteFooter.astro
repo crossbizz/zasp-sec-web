@@ -1,0 +1,42 @@
+---
+import Logo from './Logo.astro';
+import { docsUrl, resourceLinks, solutionLinks } from '../lib/site';
+
+const footerGroups = [
+  { name: 'Product', links: [
+    { label: 'Code to cloud', href: '/#path' },
+    { label: 'Zasp Firewall', href: '/#app' },
+    { label: 'Pricing', href: '/pricing/' },
+  ] },
+  { name: 'Solutions', links: solutionLinks },
+  { name: 'Resources', links: [
+    ...resourceLinks.slice(0, 3),
+    { label: 'Documentation', href: `${docsUrl}/introduction` },
+  ] },
+  { name: 'Company', links: [
+    { label: 'About Zasp', href: '/about/' },
+    { label: 'Get a demo', href: '/#demo' },
+    { label: 'Join early access', href: '/early-access/' },
+  ] },
+];
+---
+
+<footer class="a-foot">
+  <div class="wrap">
+    <div class="grid site-footer-grid">
+      <div>
+        <a href="/" aria-label="Zasp home"><Logo /></a>
+        <p>Security for your code, your cloud and the AI agents that run on them.</p>
+      </div>
+      {footerGroups.map(group => (
+        <div>
+          <h2>{group.name}</h2>
+          <ul role="list">
+            {group.links.map(link => <li><a href={link.href}>{link.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="base"><span>© {new Date().getUTCFullYear()} Zasp</span><span>zasp.dev</span></div>
+  </div>
+</footer>

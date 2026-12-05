@@ -1,0 +1,36 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { publishedEntries } from '../../lib/editorial';
+
+const entries = await publishedEntries('news');
+const description = 'Product notes and documentation updates from Zasp.';
+---
+
+<SiteLayout title="News" description={description}>
+  <header class="site-hero">
+    <div class="wrap">
+      <a class="link site-kicker" href="/resources/">Resources</a>
+      <h1>Zasp <span class="hl">news</span></h1>
+      <p class="lede">{description}</p>
+    </div>
+  </header>
+  <section class="site-section" aria-labelledby="news-heading">
+    <div class="wrap">
+      <h2 id="news-heading">Updates</h2>
+      {entries.length ? (
+        <div class="site-grid news-cards">
+          {entries.map((entry) => <ArticleCard entry={entry} />)}
+        </div>
+      ) : (
+        <p class="news-cards">Updates will appear here when they're published.</p>
+      )}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .news-cards {
+    margin-block-start: 1.25rem;
+  }
+</style>

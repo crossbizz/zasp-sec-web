@@ -1,0 +1,44 @@
+---
+import { articleUrl, formatArticleDate, type Article } from '../lib/editorial';
+
+interface Props {
+  entry: Article;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const topic = 'topic' in data ? data.topic : undefined;
+---
+
+<article class="site-card article-card" data-article-card data-topic={topic}>
+  <p class="article-meta">
+    {topic && <span>{topic}</span>}
+    <time datetime={data.date}>{formatArticleDate(data.date)}</time>
+  </p>
+  <h3><a href={articleUrl(entry)}>{data.title}</a></h3>
+  <p>{data.description}</p>
+</article>
+
+<style>
+  .article-card h3 a {
+    text-decoration: none;
+  }
+  .article-card h3 a:hover {
+    color: var(--zasp-blue);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+  .article-card p.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .85rem;
+    color: var(--zasp-slate);
+    font-size: .875rem;
+  }
+  .article-meta span {
+    color: var(--zasp-blue-700);
+  }
+  .article-card[hidden] {
+    display: none;
+  }
+</style>
