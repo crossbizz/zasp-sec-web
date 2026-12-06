@@ -30,9 +30,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-        env:
-          PUBLIC_POSTHOG_KEY: ${{ github.ref == 'refs/heads/main' && vars.PUBLIC_POSTHOG_KEY || '' }}
-          PUBLIC_POSTHOG_HOST: ${{ github.ref == 'refs/heads/main' && vars.PUBLIC_POSTHOG_HOST || '' }}
       - name: Check the Pages Functions and migrations
         run: |
           npx --no-install wrangler pages functions build --outfile "$RUNNER_TEMP/zasp-pages-worker.js"
@@ -69,6 +66,13 @@ jobs:
         with:
           name: zasp-site
           path: dist/
+      - name: Configure production analytics
+        env:
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST || vars.POSTHOG_HOST }}
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+        run: node scripts/configure-posthog-deploy.mjs
       - name: Apply migrations and upload the checked build
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -154,7 +154,9 @@ test('pricing shows the annual terms, plan limits, and the matching inquiry link
       expect(await main.locator(`a[href="/early-access/?plan=${plan}"]`).count()).toBe(1);
     }
     await main.locator('a[href="/early-access/?plan=enterprise"]').click();
-    expect(await main.getByLabel('Which plan are you considering?').inputValue()).toBe('enterprise');
+    await page.waitForURL(url => url.pathname === '/early-access/' && url.searchParams.get('plan') === 'enterprise');
+    const selectedPlan = main.getByLabel('Which plan are you considering?');
+    await expect.poll(() => selectedPlan.inputValue()).toBe('enterprise');
   } finally {
     await page.close();
   }
