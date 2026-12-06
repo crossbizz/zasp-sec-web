@@ -1,38 +1,100 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import { pricingPlans } from '../../lib/pricing';
 ---
 
 <SiteLayout title="Early access" description="Join the Zasp early-access waitlist.">
-  <section class="site-hero">
+  <section class="site-hero site-pricing-flow access-section" aria-labelledby="access-heading">
     <div class="wrap">
-      <h1>Join Zasp early access</h1>
-      <p class="lede">Leave your work email so we can reach you about access or plan details.</p>
-    </div>
-  </section>
-  <section class="site-section site-section-wash">
-    <div class="wrap">
-      <form class="a-form site-form" method="post" action="/api/waitlist" data-site-form>
-        <input type="hidden" name="source" value="early-access" />
-        <div hidden>
-          <label for="access-website">Website</label>
-          <input id="access-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-        </div>
+      <a class="link access-back" href="/pricing/"><span aria-hidden="true">←</span> Back to pricing</a>
+      <div class="access-grid">
         <div>
-          <label for="access-email">Work email</label>
-          <input id="access-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required />
+          <h1 id="access-heading" data-plan-heading>Join Zasp early access</h1>
+          <p class="lede">Leave your work email and we'll follow up about access.</p>
+          <div class="access-plan" data-plan-summary hidden>
+            <p class="access-plan-heading"><strong data-plan-name></strong><span data-plan-price></span></p>
+            <p data-plan-description></p>
+          </div>
         </div>
-        <div>
-          <label for="access-plan">Which plan are you considering?</label>
-          <select id="access-plan" name="interest" data-plan>
-            <option value="">Still deciding</option>
-            <option value="free">Free</option>
-            <option value="startup">Startup</option>
-            <option value="enterprise">Enterprise</option>
-          </select>
-        </div>
-        <button class="btn" type="submit">Join the waitlist</button>
-        <p data-form-status role="status" aria-live="polite"></p>
-      </form>
+        <form class="a-form access-form" method="post" action="/api/waitlist" data-site-form aria-label="Early access request">
+          <input type="hidden" name="source" value="early-access" />
+          <div hidden>
+            <label for="access-website">Website</label>
+            <input id="access-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div>
+            <label for="access-email">Work email</label>
+            <input id="access-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required />
+          </div>
+          <div>
+            <label for="access-plan">Which plan are you considering?</label>
+            <select id="access-plan" name="interest" data-plan>
+              <option value="">Still deciding</option>
+              {pricingPlans.map(plan => (
+                <option
+                  value={plan.slug}
+                  data-action={plan.action}
+                  data-description={plan.description}
+                  data-price={`${plan.startingPrice ? 'From ' : ''}${plan.price}${plan.period}`}
+                >{plan.name}</option>
+              ))}
+            </select>
+          </div>
+          <button class="btn" type="submit">Join the waitlist</button>
+          <p class="form-note" data-form-status role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .access-section { border-bottom: 0; }
+  .access-section h1 {
+    color: var(--zasp-navy);
+    font-size: clamp(2.1rem, 1.25rem + 3vw, 3.75rem);
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+  }
+
+  .access-back { margin-bottom: clamp(24px, 4vw, 46px); }
+  .access-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
+    gap: clamp(28px, 6vw, 80px);
+    align-items: start;
+  }
+
+  .access-plan {
+    max-width: 38ch;
+    margin-top: 24px;
+    padding-left: 14px;
+    border-left: 2px solid var(--blue);
+    color: var(--muted);
+  }
+
+  .access-plan-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.55rem;
+    margin-bottom: 0.2rem;
+    color: var(--ink-d);
+  }
+
+  .access-form {
+    border-color: var(--line-b);
+    box-shadow: 0 20px 48px -28px rgba(10, 23, 50, 0.2);
+  }
+
+  .access-form .btn {
+    height: auto;
+    min-height: 48px;
+    padding-block: 10px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  @media (max-width: 760px) {
+    .access-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

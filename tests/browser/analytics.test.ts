@@ -143,7 +143,7 @@ test('successful forms send only the approved classifications', async () => {
     await page.goto(`${website}/early-access/?plan=startup`);
     const access = page.locator('main form');
     await access.getByLabel('Work email').fill('signup@example.com');
-    await access.getByRole('button', { name: 'Join the waitlist' }).click();
+    await access.getByRole('button', { name: 'Request Startup access' }).click();
     await access.getByText('Received.').waitFor();
     await expect.poll(() => events.some(event => event.event === 'early_access_submitted'), { timeout: 6_000 }).toBe(true);
     expect(events.find(event => event.event === 'early_access_submitted')?.properties)

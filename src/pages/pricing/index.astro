@@ -1,35 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-
-const plans = [
-  {
-    name: 'Free',
-    price: '$0',
-    description: 'Check your AI tooling on one machine.',
-    action: 'Join the free waitlist',
-    href: '/early-access/?plan=free',
-    primary: false,
-  },
-  {
-    name: 'Startup',
-    price: '$5,000',
-    period: '/year',
-    description: 'Keep watch across five connected sources.',
-    action: 'Ask about Startup',
-    href: '/early-access/?plan=startup',
-    primary: true,
-  },
-  {
-    name: 'Enterprise',
-    price: '$20,000',
-    period: '/year',
-    startingPrice: true,
-    description: 'Cover more teams and collect evidence for audits.',
-    action: 'Talk to us about Enterprise',
-    href: '/early-access/?plan=enterprise',
-    primary: false,
-  },
-];
+import { pricingPlans } from '../../lib/pricing';
 
 const coverage = [
   {
@@ -84,122 +55,366 @@ const coverage = [
 ---
 
 <SiteLayout title="Pricing" description="Explore Zasp's Free, Startup and Enterprise plans for AI agent security.">
-  <section class="site-hero">
+  <div class="pricing-page site-pricing-flow">
     <div class="wrap">
-      <p class="site-kicker">Pricing</p>
-      <h1>Find your Zasp plan</h1>
-      <p class="lede">Start with the tools on your own machine. For continuous coverage, pick a plan based on how many sources your team needs to connect.</p>
-      <p class="pricing-terms">Paid plans are billed annually per organization on shared SaaS.</p>
-    </div>
-  </section>
-  <section class="site-section" aria-label="Plans">
-    <div class="wrap">
-      <div class="site-grid pricing-plans">
-        {plans.map(plan => (
-          <article class:list={['site-card', 'site-plan', { 'site-plan-primary': plan.primary }]}>
-            <h2>{plan.name}</h2>
-            <div class="site-price">
-              {plan.startingPrice && <span class="price-term">From{' '}</span>}
-              <span class="price-amount">{plan.price}{plan.period && <span class="price-term">{plan.period}</span>}</span>
-            </div>
-            <p>{plan.description}</p>
-            <a class:list={['btn', 'btn-sm', { 'btn-ghost': !plan.primary }]} href={plan.href}>{plan.action}</a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-  <section class="site-section" aria-labelledby="compare-plans">
-    <div class="wrap">
-      <h2 id="compare-plans">Compare plans</h2>
-      <p class="comparison-hint">Scroll across to see all three plans.</p>
-      <div class="pricing-comparison" role="region" aria-label="Plan limits" tabindex="0">
-        <table aria-labelledby="compare-plans">
-          <thead>
-            <tr>
-              <th scope="col">Coverage</th>
-              {plans.map(plan => <th scope="col">{plan.name}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {coverage.map(row => (
+      <section class="pricing-overview" aria-labelledby="pricing-title">
+        <div class="pricing-intro">
+          <h1 id="pricing-title">AI agent security pricing</h1>
+          <p>Scan your coding tools for free. Connect your team's sources when you need continuous coverage.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="pricing-billing">
+            <p><strong>Billing</strong><br />Paid plans are billed annually per organization on shared SaaS.</p>
+            <a class="pricing-link" href="#compare-plans">Compare plans <span aria-hidden="true">↓</span></a>
+          </div>
+          {pricingPlans.map(plan => (
+            <article
+              class:list={['pricing-plan', { 'pricing-plan-startup': plan.slug === 'startup' }]}
+              aria-labelledby={`plan-${plan.slug}`}
+            >
+              <h2 id={`plan-${plan.slug}`}>{plan.name}</h2>
+              <p class="plan-price">
+                <span class="plan-price-prefix">{plan.startingPrice && 'From'}</span>
+                <span class="plan-price-line"><strong>{plan.price}</strong>{plan.period && <span>{plan.period}</span>}</span>
+              </p>
+              <p class="plan-description">{plan.description}</p>
+              <ul class="plan-features" role="list">
+                {plan.features.map(feature => <li>{feature}</li>)}
+              </ul>
+              <a class:list={['btn', 'plan-action', { 'btn-ghost': plan.slug !== 'startup' }]} href={`/early-access/?plan=${plan.slug}`}>
+                {plan.action}
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="pricing-compare" id="compare-plans" aria-labelledby="compare-title">
+        <div class="comparison-heading">
+          <h2 id="compare-title">Compare plans</h2>
+          <div class="comparison-picker" data-plan-picker hidden>
+            <label for="comparison-plan">Plan</label>
+            <select id="comparison-plan" aria-controls="plan-comparison">
+              {pricingPlans.map(plan => <option value={plan.slug} selected={plan.slug === 'startup'}>{plan.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <noscript><p class="comparison-hint">Scroll across to see all three plans.</p></noscript>
+        <div class="comparison-frame" data-comparison-region role="region" aria-label="Plan limits" tabindex="0">
+          <table id="plan-comparison" aria-labelledby="compare-title">
+            <colgroup><col class="comparison-coverage" /></colgroup>
+            <thead>
               <tr>
-                <th scope="row">{row.label}</th>
-                {row.details.map(detail => <td>{detail}</td>)}
+                <th scope="col">Coverage</th>
+                {pricingPlans.map(plan => <th scope="col" data-plan-column={plan.slug}>{plan.name}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {coverage.map(row => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  {row.details.map((detail, index) => (
+                    <td data-plan-column={pricingPlans[index].slug}>{detail}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Early access</th>
+                {pricingPlans.map(plan => (
+                  <td data-plan-column={plan.slug}>
+                    <a class="pricing-link" href={`/early-access/?plan=${plan.slug}`}>{plan.action} <span aria-hidden="true">→</span></a>
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="pricing-help" aria-labelledby="pricing-help-title">
+        <div>
+          <h2 id="pricing-help-title">Want to talk through your setup?</h2>
+          <p>Bring one workflow to a 20-minute exposure review. We'll work out what to check first.</p>
+        </div>
+        <a class="btn btn-ghost btn-md" href="/#exposure-review">Request an exposure review</a>
+      </section>
     </div>
-  </section>
+  </div>
 </SiteLayout>
 
+<script>
+  const picker = document.querySelector<HTMLElement>('[data-plan-picker]');
+  const select = picker?.querySelector('select');
+  const comparison = document.querySelector<HTMLElement>('[data-comparison-region]');
+  if (picker && select && comparison) {
+    const showPlan = () => { comparison.dataset.activePlan = select.value; };
+    showPlan();
+    select.addEventListener('change', showPlan);
+    picker.hidden = false;
+    comparison.removeAttribute('tabindex');
+  }
+</script>
+
 <style>
-  .pricing-terms {
-    margin-top: 0.75rem;
-    font-size: 0.95rem;
+  .pricing-page {
+    --plan-rail: 15.5%;
+    --plan-inset: clamp(0.85rem, 1.8vw, 1.5rem);
+    padding-block: clamp(2.5rem, 5vw, 4.75rem) clamp(3rem, 6vw, 5.5rem);
   }
 
-  .site-price { font-size: clamp(2rem, 3.5vw, 3rem); }
-  .price-amount { white-space: nowrap; }
-  .price-term {
-    color: var(--ink);
-    font: 500 0.95rem var(--b);
-    letter-spacing: normal;
+  .pricing-intro { margin-bottom: clamp(1.4rem, 3.4vw, 2.75rem); }
+  .pricing-intro h1 {
+    color: var(--zasp-navy);
+    font-size: clamp(2.1rem, 1.25rem + 3vw, 3.75rem);
+    letter-spacing: -0.055em;
+    line-height: 1.1;
   }
 
-  .comparison-hint { display: none; }
-  .pricing-comparison {
-    margin-top: 1.25rem;
-    overflow-x: auto;
-    border: 1px solid var(--line);
+  .pricing-intro p {
+    max-width: 56ch;
+    margin-top: 0.8rem;
+    font-size: clamp(1rem, 0.9rem + 0.45vw, 1.2rem);
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: var(--plan-rail) repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--zasp-line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 22px 60px -42px rgb(10 23 50 / 32%);
+    overflow: clip;
+  }
+
+  .pricing-billing {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    justify-content: space-between;
+    padding: calc(var(--plan-inset) + 0.35rem) var(--plan-inset) var(--plan-inset);
+    background: var(--zasp-mist);
+    color: var(--zasp-slate);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .pricing-billing strong { display: inline-block; margin-bottom: 0.3rem; font-size: 1rem; }
+  .pricing-link {
+    color: var(--zasp-blue-700);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+    text-decoration-color: transparent;
+  }
+
+  .pricing-link:hover { text-decoration-color: currentColor; }
+
+  .pricing-plan {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--plan-inset) + 0.35rem) var(--plan-inset) var(--plan-inset);
+    border-inline-start: 1px solid var(--zasp-line);
+  }
+
+  .pricing-plan-startup {
+    background: var(--zasp-blue-50);
+    box-shadow: inset 0 3px var(--zasp-blue);
+  }
+
+  .pricing-plan h2 {
+    color: var(--zasp-navy);
+    font-size: 1.2rem;
+  }
+
+  .plan-price {
+    display: grid;
+    margin-block: 0.5rem 0.65rem;
+    line-height: 1.2;
+  }
+
+  .plan-price-prefix { min-height: 1.2em; font-size: 0.82rem; color: var(--zasp-slate); }
+  .plan-price-line { display: flex; align-items: baseline; column-gap: 0.16rem; white-space: nowrap; }
+  .plan-price-line strong {
+    color: var(--zasp-navy);
+    font: 600 clamp(1.9rem, 1.2rem + 1.65vw, 2.65rem)/1.15 var(--h);
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .plan-price-line span { color: var(--zasp-slate); font-size: 0.91rem; }
+
+  .plan-description { min-height: 3em; font-size: 0.95rem; line-height: 1.5; }
+
+  .plan-features {
+    display: grid;
+    gap: 0.35rem;
+    margin-block: 0.9rem 1.2rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--zasp-line);
+    color: var(--zasp-navy);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .plan-features li {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.15rem;
+  }
+
+  .plan-features li::before {
+    content: "";
+    width: 0.52rem;
+    height: 0.29rem;
+    margin-inline-start: 0.06rem;
+    border-block-end: 1.5px solid var(--blue);
+    border-inline-start: 1.5px solid var(--blue);
+    transform: translateY(-0.2rem) rotate(-45deg);
+  }
+
+  .plan-action {
+    margin-top: auto;
+    min-height: 44px;
+    height: auto;
+    padding: 0.65rem 0.5rem;
+    text-align: center;
+    white-space: normal;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .pricing-compare { margin-top: clamp(2rem, 4vw, 3.3rem); }
+  .comparison-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .comparison-heading h2 { color: var(--zasp-navy); }
+  .comparison-picker, .comparison-hint { display: none; }
+
+  .comparison-frame {
+    border: 1px solid var(--zasp-line);
     border-radius: 16px;
+    background: #fff;
   }
 
-  .pricing-comparison:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 3px;
-  }
-
-  .pricing-comparison table {
+  .comparison-frame table {
     width: 100%;
-    min-width: 46rem;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
-    font-size: 0.95rem;
+    font-size: 0.925rem;
+    line-height: 1.55;
   }
 
-  .pricing-comparison :is(th, td) {
-    padding: 0.875rem clamp(0.875rem, 2vw, 1.25rem);
+  .comparison-coverage { width: var(--plan-rail); }
+
+  .comparison-frame :is(th, td) {
+    padding: 0.85rem var(--plan-inset);
+    border-bottom: 1px solid var(--zasp-line);
+    border-inline-start: 1px solid var(--zasp-line);
     text-align: left;
     vertical-align: top;
-    border-bottom: 1px solid var(--line);
   }
 
-  .pricing-comparison tbody tr:last-child > * { border-bottom: 0; }
+  .comparison-frame th:first-child { border-inline-start: 0; }
+  .comparison-frame th { color: var(--zasp-navy); font-weight: 700; }
+  .comparison-frame thead th { background: var(--zasp-mist); }
+  .comparison-frame thead th:first-child { border-start-start-radius: 15px; }
+  .comparison-frame thead th:last-child { border-start-end-radius: 15px; }
+  .comparison-frame [data-plan-column="startup"] { background: #f7faff; }
+  .comparison-frame thead [data-plan-column="startup"] { background: var(--zasp-blue-50); }
+  .comparison-frame tfoot :is(th, td) { border-bottom: 0; }
+  .comparison-frame tfoot :last-child td:last-child { border-end-end-radius: 15px; }
 
-  .pricing-comparison th {
-    color: var(--ink-d);
-    font-weight: 600;
+  .pricing-help {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3.3rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--zasp-blue-50);
+    border: 1px solid var(--zasp-line);
+    border-radius: 16px;
   }
 
-  .pricing-comparison thead th { background: var(--blue-soft); }
-  .pricing-comparison tbody th { background: var(--zasp-mist); }
-
-  .pricing-comparison tr > :first-child {
-    position: sticky;
-    inset-inline-start: 0;
-    width: clamp(7.5rem, 15vw, 11rem);
-    border-inline-end: 1px solid var(--line);
+  .pricing-help h2 {
+    color: var(--zasp-navy);
+    font-size: clamp(1.15rem, 1rem + 0.65vw, 1.55rem);
   }
 
-  @media (max-width: 49.125rem) {
-    .comparison-hint { display: block; }
+  .pricing-help p { margin-top: 0.25rem; }
+  .pricing-help .btn { min-height: 44px; font-size: 0.89rem; }
+
+  @media (min-width: 54.01rem) {
+    .comparison-frame thead th { position: sticky; top: 65px; z-index: 1; }
   }
 
-  @media (max-width: 760px) {
-    .pricing-plans { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 54rem) {
+    .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .pricing-billing {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--zasp-line);
+    }
+
+    .pricing-billing strong { display: inline; margin: 0 0.3rem 0 0; }
+    .pricing-billing br { display: none; }
+    .pricing-billing a { flex-shrink: 0; }
+    .pricing-plan:nth-child(2) { border-inline-start: 0; }
+
+    .comparison-picker:not([hidden]) { display: flex; align-items: center; gap: 0.5rem; }
+    .comparison-picker label { color: var(--zasp-slate); font-size: 0.875rem; font-weight: 600; }
+    .comparison-picker select {
+      min-height: 44px;
+      max-width: 100%;
+      padding-inline: 0.55rem;
+      border: 1px solid var(--zasp-line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--zasp-navy);
+      font-size: 1rem;
+    }
+
+    .comparison-hint { display: block; margin-bottom: 0.5rem; font-size: 0.88rem; }
+    .comparison-frame:not([data-active-plan]) { overflow-x: auto; }
+    .comparison-frame:not([data-active-plan]) table { min-width: 44rem; }
+    .comparison-frame[data-active-plan] .comparison-coverage { width: 34%; }
+    .comparison-frame[data-active-plan="free"] [data-plan-column]:not([data-plan-column="free"]),
+    .comparison-frame[data-active-plan="startup"] [data-plan-column]:not([data-plan-column="startup"]),
+    .comparison-frame[data-active-plan="enterprise"] [data-plan-column]:not([data-plan-column="enterprise"]) { display: none; }
+  }
+
+  @media (max-width: 45rem) {
+    .pricing-page { --plan-inset: 1rem; padding-top: 2rem; }
+    .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+    .pricing-plan { border-inline-start: 0; border-block-start: 1px solid var(--zasp-line); }
+    .pricing-plan:nth-child(2) { border-block-start: 0; }
+    .pricing-plan-startup { box-shadow: inset 3px 0 var(--zasp-blue); }
+    .pricing-billing { display: block; padding-block: 0.75rem; }
+    .pricing-billing a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+    .plan-price { margin-block: 0.3rem 0.5rem; }
+    .plan-price-prefix:empty { display: none; }
+    .plan-description { min-height: 0; }
+    .plan-features { margin-block: 0.8rem 1rem; }
+    .comparison-heading h2 { font-size: clamp(1.2rem, 5.2vw, 1.5rem); }
+    .pricing-help { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 24rem) {
+    .comparison-heading { flex-wrap: wrap; }
+    .comparison-frame :is(th, td) { padding-inline: 0.65rem; }
+    .pricing-help .btn { padding-inline: 0.9rem; }
   }
 </style>

@@ -1,0 +1,32 @@
+export const pricingPlans = [
+  {
+    slug: 'free',
+    name: 'Free',
+    price: '$0',
+    period: '',
+    startingPrice: false,
+    description: 'Scan Claude Code and Codex skills on one machine.',
+    features: ['Local CLI', 'Supported MCP declarations', 'HTML and JSON scan results'],
+    action: 'Join the free waitlist',
+  },
+  {
+    slug: 'startup',
+    name: 'Startup',
+    price: '$5,000',
+    period: '/year',
+    startingPrice: false,
+    description: 'Keep a current inventory of agents, tools, and runtimes across your team.',
+    features: ['5 active connections', '1 workspace, 3 environments', '30 days of sync history'],
+    action: 'Request Startup access',
+  },
+  {
+    slug: 'enterprise',
+    name: 'Enterprise',
+    price: '$20,000',
+    period: '/year',
+    startingPrice: true,
+    description: 'Cover more teams and collect evidence for audits.',
+    features: ['20 active connections', '3 workspaces, 9 environments', '90 days of sync history'],
+    action: 'Request Enterprise access',
+  },
+] as const;

@@ -198,17 +198,7 @@ section[id], article[id], form[id] { scroll-margin-top: 84px; }
 [data-form-status] { color: #247454; font-weight: 600; }
 [data-form-status][data-state="error"] { color: #972d43; }
 [data-site-form] button:disabled { opacity: 0.72; cursor: wait; }
-.site-price {
-  color: var(--ink-d);
-  font: 600 clamp(2.1rem, 3.9vw, 3.25rem)/1.2 var(--h);
-  letter-spacing: -0.05em;
-}
-.site-plan .btn { margin-top: auto; max-width: 100%; height: auto; min-height: 36px; text-align: center; white-space: normal; padding-block: 8px; }
-.site-plan-primary {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-}
-.site-plans-note { margin-top: 20px; color: var(--muted); font-size: 0.94rem; }
+.site-pricing-flow { background: linear-gradient(155deg, #fff 3rem, var(--zasp-blue-50) 19rem, #fff 45rem); }
 @media (max-width: 760px) {
   .site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

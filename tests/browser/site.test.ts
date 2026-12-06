@@ -125,38 +125,103 @@ test('the supplied homepage code tabs support keyboard selection', async () => {
   }
 });
 
-test('pricing shows the annual terms, plan limits, and the matching inquiry links', async () => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+test('pricing aligns every plan with its desktop comparison column', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     expect((await page.goto(`${origin}/pricing/`))?.ok()).toBe(true);
     const main = page.getByRole('main');
     const text = await main.innerText();
-    expect(text).toMatch(/\$5,000\s*(?:\/|per\s+)year/i);
-    expect(text).toMatch(/from\s+\$20,000\s*(?:\/|per\s+)year/i);
-    expect(text).toMatch(/per organization/i);
-    expect(text).toMatch(/shared SaaS/i);
+    expect(text).toMatch(/\$5,000\s*\/year/);
+    expect(text).toMatch(/from\s+\$20,000\s*\/year/i);
+    expect(text).toMatch(/annually per organization on shared SaaS/i);
 
     const comparison = main.getByRole('table', { name: 'Compare plans' });
     expect(await comparison.getByRole('columnheader').allTextContents())
       .toEqual(['Coverage', 'Free', 'Startup', 'Enterprise']);
-    const discovery = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Discovery' }) });
-    const discoveryText = await discovery.innerText();
-    expect(discoveryText).toContain('5 active connections');
-    expect(discoveryText).toContain('20 active connections');
-    const team = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Team scope' }) });
-    const teamText = await team.innerText();
-    expect(teamText).toContain('1 workspace, 3 environments');
-    expect(teamText).toContain('3 workspaces, 9 environments');
-    expect(teamText).toMatch(/corporate SSO.*live sign-in test/i);
-
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    for (const plan of ['free', 'startup', 'enterprise']) {
-      expect(await main.locator(`a[href="/early-access/?plan=${plan}"]`).count()).toBe(1);
+    for (const plan of ['Free', 'Startup', 'Enterprise']) {
+      const card = await main.getByRole('article', { name: plan }).boundingBox();
+      const column = await comparison.getByRole('columnheader', { name: plan }).boundingBox();
+      expect(card).not.toBeNull();
+      expect(column).not.toBeNull();
+      expect(Math.abs(card!.x - column!.x)).toBeLessThan(2);
+      expect(Math.abs(card!.width - column!.width)).toBeLessThan(2);
     }
-    await main.locator('a[href="/early-access/?plan=enterprise"]').click();
-    await page.waitForURL(url => url.pathname === '/early-access/' && url.searchParams.get('plan') === 'enterprise');
-    const selectedPlan = main.getByLabel('Which plan are you considering?');
-    await expect.poll(() => selectedPlan.inputValue()).toBe('enterprise');
+    const discovery = comparison.getByRole('row').filter({
+      has: page.getByRole('rowheader', { name: 'Discovery' }),
+    });
+    expect(await discovery.innerText()).toContain('5 active connections');
+    expect(await discovery.innerText()).toContain('20 active connections');
+    const team = comparison.getByRole('row').filter({
+      has: page.getByRole('rowheader', { name: 'Team scope' }),
+    });
+    expect(await team.innerText()).toContain('1 workspace, 3 environments');
+    expect(await team.innerText()).toContain('3 workspaces, 9 environments');
+    expect(await team.innerText()).toMatch(/corporate SSO.*live sign-in test/i);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the mobile plan picker exposes the complete selected column without side scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    await page.goto(`${origin}/pricing/`);
+    const main = page.getByRole('main');
+    await main.getByRole('link', { name: 'Compare plans' }).click();
+    await page.waitForURL('**/#compare-plans');
+    const picker = main.getByLabel('Plan', { exact: true });
+    const comparison = main.getByRole('table', { name: 'Compare plans' });
+    expect(await picker.inputValue()).toBe('startup');
+    expect(await comparison.getByRole('columnheader').allTextContents()).toEqual(['Coverage', 'Startup']);
+    await picker.selectOption('enterprise');
+    expect(await comparison.getByRole('columnheader').allTextContents()).toEqual(['Coverage', 'Enterprise']);
+    expect(await comparison.innerText()).toMatch(/20 active connections/);
+    expect(await comparison.innerText()).not.toMatch(/5 active connections/);
+    await picker.selectOption('free');
+    expect(await comparison.getByRole('columnheader').allTextContents()).toEqual(['Coverage', 'Free']);
+    expect(await comparison.innerText()).toContain('Local CLI');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    const dimensions = await main.getByRole('region', { name: 'Plan limits' })
+      .evaluate(element => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
+    expect(dimensions.scrollWidth).toBe(dimensions.width);
+  } finally {
+    await page.close();
+  }
+});
+
+test('each pricing action carries its plan into the early-access form', async () => {
+  const page = await browser.newPage();
+  const plans = [
+    { slug: 'free', name: 'Free', action: 'Join the free waitlist' },
+    { slug: 'startup', name: 'Startup', action: 'Request Startup access' },
+    { slug: 'enterprise', name: 'Enterprise', action: 'Request Enterprise access' },
+  ];
+  try {
+    const main = page.getByRole('main');
+    for (const plan of plans) {
+      await page.goto(`${origin}/pricing/`);
+      await main.getByRole('article', { name: plan.name }).getByRole('link', { name: plan.action }).click();
+      await page.waitForURL(url => url.pathname === '/early-access/' && url.searchParams.get('plan') === plan.slug);
+      await main.getByRole('heading', { name: `${plan.name} early access`, level: 1 }).waitFor();
+      expect(await main.getByLabel('Which plan are you considering?').inputValue()).toBe(plan.slug);
+      expect(await main.getByRole('link', { name: 'Back to pricing' }).getAttribute('href')).toBe('/pricing/');
+      expect(await main.getByRole('button', { name: plan.action }).isVisible()).toBe(true);
+    }
+
+    await page.route('**/api/waitlist', async route => {
+      expect(route.request().method()).toBe('POST');
+      const body = new URLSearchParams(route.request().postData() ?? '');
+      expect(body.get('source')).toBe('early-access');
+      expect(body.get('interest')).toBe('startup');
+      await route.fulfill({ json: { message: "You're on the early-access list." } });
+    });
+    const plan = main.getByLabel('Which plan are you considering?');
+    await plan.selectOption('startup');
+    await main.getByRole('heading', { name: 'Startup early access', level: 1 }).waitFor();
+    await main.getByLabel('Work email').fill('reader@example.com');
+    await main.getByRole('button', { name: 'Request Startup access' }).click();
+    await expect.poll(() => main.getByRole('status').innerText()).toBe("You're on the early-access list.");
+    expect(await plan.inputValue()).toBe('startup');
   } finally {
     await page.close();
   }
