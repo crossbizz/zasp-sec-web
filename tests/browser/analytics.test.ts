@@ -44,6 +44,8 @@ async function openPage(variant: string, payload?: unknown) {
   });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'webdriver', { value: false });
+    // Chrome Headless Shell still advertises a HeadlessChrome client-hint brand.
+    Object.defineProperty(navigator, 'userAgentData', { value: undefined });
   });
   const events: { event: string; properties: Record<string, unknown> }[] = [];
   const flagRequests: Record<string, unknown>[] = [];
