@@ -1,12 +1,21 @@
 const docs = "https://zasp.docs.buildwithfern.com";
 
+interface SolutionExample {
+  title: string;
+  scope: string;
+  rows: { label: string; text: string }[];
+  followUp?: string;
+  link?: { label: string; href: string };
+}
+
 interface SolutionPage {
   slug: string;
   label: string;
   title: string;
   description: string;
-  sections: { heading: string; text: string }[];
+  sections: { heading: string; text: string; example?: SolutionExample }[];
   reference: { label: string; href: string };
+  exposureReview?: "coding-agent-skills" | "runtime-protection";
 }
 
 interface SolutionCategory {
@@ -67,6 +76,38 @@ export const solutionCategories: SolutionCategory[] = [
         reference: { label: "MCP governance in the docs", href: `${docs}/concepts/mcp-governance` },
       },
       {
+        slug: "coding-agent-skills",
+        label: "Coding-agent skills",
+        title: "Which version of that skill did you review?",
+        description: "Rolling out Claude Code or Codex? If you're on Developer Platform or Product Security, start with one skill. Get a digest for the exact copy you review.",
+        exposureReview: "coding-agent-skills",
+        sections: [
+          {
+            heading: "Start with the copy on your laptop",
+            text: "Use a source build of zaspctl to scan one selected skill offline. The scanner reads the bundle's files and records a manifest digest when the scan is complete. You can preview the findings-only submission before sharing. Package names, filenames, and source stay on the device.",
+            example: {
+              title: "Sample findings-only report",
+              scope: "Synthetic example for a local source build. One ticket-helper project skill on one device. Digests are shortened here.",
+              rows: [
+                { label: "Scan coverage", text: "Complete" },
+                { label: "Manifest digest", text: "sha256:129df0e1…" },
+                { label: "Static finding", text: "dependency.unpinned × 1" },
+              ],
+              followUp: "The local scan flags a dependency declared as ^1.2.0. Pin it to an approved version and rescan. The edited copy gets its own digest, sha256:74b92ea6…",
+            },
+          },
+          {
+            heading: "Check what the MCP config declares",
+            text: "A selected Claude Code project's .mcp.json can show the servers it declares. If a skill depends on a server, open the tool list separately and check what its identity can do. The local scan gives you the files in scope. Live tool access needs its own review.",
+          },
+          {
+            heading: "Bring one skill or tool config",
+            text: "Name the coding agent, the skill you want reviewed, and where your team plans to use it. If an MCP server is involved, tell us what it does. Already ran a scan? Bring its findings-only preview.",
+          },
+        ],
+        reference: { label: "How to review an MCP server", href: "/blog/how-to-review-an-mcp-server/" },
+      },
+      {
         slug: "code-to-cloud",
         label: "Code to cloud",
         title: "Check that a code fix reached production",
@@ -90,20 +131,30 @@ export const solutionCategories: SolutionCategory[] = [
       {
         slug: "runtime-protection",
         label: "Runtime protection",
-        title: "Put guardrails where your agents act",
-        description: "Apply policy to model and MCP traffic, or run Zasp Firewall inside your Python or Node.js app.",
+        title: "Put a guardrail on one tool call",
+        description: "Pick a tool your agent can call. Check where policy applies, what decision it records, and what actually changed in the target system.",
+        exposureReview: "runtime-protection",
         sections: [
           {
-            heading: "Review the text an agent sees",
-            text: "Use the hosted gateway to inspect prompts, tool arguments, tool results and responses. Set the handling for matched rules, including blocking prompt injection and redacting supported types of sensitive data.",
+            heading: "Start with one routed tool",
+            text: "Pick one supported remote MCP tool that your agent calls through the hosted gateway. Zasp checks whether policy permits the tool and records the outcome and any matched rule IDs. Scope the review to calls you can verify pass through that route.",
           },
           {
-            heading: "Keep enforcement inside the app",
-            text: "Zasp Firewall runs in-process and checks calls to supported model clients, MCP tools and application libraries. Use it where you need controls on local tool calls as well as network traffic.",
+            heading: "The address stays put",
+            text: "A signed-in caller asks where their order is. Then they ask to send it somewhere else.",
+            example: {
+              title: "Simulated voice-agent decisions",
+              scope: "In this example the application requires a fresh identity check for an address change.",
+              rows: [
+                { label: "Look up delivery status", text: "Allowed. Read-only access for this order." },
+                { label: "Change delivery address", text: "Paused pending identity verification." },
+              ],
+              link: { label: "Try the simulated voice-agent audit", href: "/resources/voice-agent-audit/" },
+            },
           },
           {
-            heading: "Keep the decision record",
-            text: "Gateway decisions record the outcome and the rule IDs that matched. The record excludes prompts, tool arguments, tool results, and model responses.",
+            heading: "Bring the call you'd like to check",
+            text: "Bring the tool name, what the agent should be allowed to do, and how it calls the tool. If you use Zasp Firewall inside a Python or Node.js app, we can review the call at the supported hook it reaches. To verify the effect of a write, bring a way to read back the target record.",
           },
         ],
         reference: { label: "Guardrails and the hosted gateway", href: `${docs}/concepts/guardrails-and-gateway` },

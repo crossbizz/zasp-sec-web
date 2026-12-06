@@ -18,4 +18,6 @@ Look at the actions individually. It's easy to skim past a write permission when
 
 Approvals get stale. When the server adds tools, changes its auth setup or starts handling a different team's data, bring the owner back in and check what changed. Record the reviewed tool set and the agent that uses it so the next person can tell what you've reviewed.
 
+Does the MCP server show up in a coding agent rollout? [See what to bring to a coding-agent skills review.](/solutions/use-cases/coding-agent-skills/)
+
 [Read the Zasp MCP governance docs.](https://zasp.docs.buildwithfern.com/concepts/mcp-governance)

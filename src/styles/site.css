@@ -5,6 +5,7 @@
   white-space: nowrap;
 }
 .w-nav-in { gap: clamp(20px, 3vw, 44px); }
+.w-brand { flex: none; }
 .w-right { gap: 12px; }
 .site-login {
   display: inline-flex;
@@ -78,7 +79,8 @@
   background: var(--blue-soft);
 }
 .site-mobile-menu { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 1140px) {
+  .w-nav .site-desktop-nav { display: none; }
   .site-mobile-menu { display: block; }
   .site-mobile-panel {
     position: absolute;

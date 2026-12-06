@@ -4,16 +4,19 @@ import { URL as NodeURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { onRequest as waitlist } from "../functions/api/waitlist";
 import { onRequest as voiceAudit } from "../functions/api/voice-agent-audit";
+import { onRequest as exposureReview } from "../functions/api/exposure-review";
 
 const origin = "https://www.zasp.dev";
-const migration = readFileSync(new NodeURL("../migrations/0001_forms.sql", import.meta.url), "utf8");
+const migrations = ["0001_forms.sql", "0002_exposure_reviews.sql"].map(name =>
+  readFileSync(new NodeURL(`../migrations/${name}`, import.meta.url), "utf8"),
+);
 
 let sqlite: DatabaseSync;
 let binding: D1Database;
 
 beforeEach(() => {
   sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(migration);
+  for (const migration of migrations) sqlite.exec(migration);
   binding = {
     prepare(sql: string) {
       return {
@@ -33,15 +36,16 @@ beforeEach(() => {
 afterEach(() => sqlite.close());
 
 function post(
-  endpoint: "waitlist" | "voice-agent-audit",
+  endpoint: "waitlist" | "voice-agent-audit" | "exposure-review",
   fields: Record<string, string>,
-  options: { native?: boolean; origin?: string; json?: boolean; database?: boolean } = {},
+  options: { native?: boolean; origin?: string; referer?: string; json?: boolean; database?: boolean } = {},
 ) {
-  const handler = endpoint === "waitlist" ? waitlist : voiceAudit;
+  const handler = { waitlist, "voice-agent-audit": voiceAudit, "exposure-review": exposureReview }[endpoint];
   const headers = new Headers({
     Accept: options.native ? "text/html" : "application/json",
     Origin: options.origin ?? origin,
   });
+  if (options.referer) headers.set("Referer", options.referer);
   if (options.json) headers.set("Content-Type", "application/json");
   const request = new Request(`${origin}/api/${endpoint}`, {
     method: "POST",
@@ -81,6 +85,41 @@ describe("Pages form submissions", () => {
     const response = await post("waitlist", { email: "hello@example.com", source: "demo" }, { native: true });
     expect(response.status).toBe(303);
     expect(response.headers.get("Location")).toBe("/thanks/?form=demo");
+  });
+
+  it("attributes exposure reviews to the page and campaign and keeps distinct use cases", async () => {
+    const skills = {
+      email: " Lead@Example.com ",
+      useCase: "coding-agent-skills",
+      source: "coding-agent-skills",
+      campaign: "skills-outreach",
+    };
+    const first = await post("exposure-review", skills);
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({ message: "We received your exposure review request." });
+    expect((await post("exposure-review", { ...skills, source: "homepage", campaign: "another-campaign" })).status)
+      .toBe(200);
+
+    const runtime = await post("exposure-review", {
+      email: "lead@example.com",
+      useCase: "runtime-protection",
+      source: "runtime-protection",
+    }, { native: true, referer: `${origin}/solutions/use-cases/runtime-protection/?utm_campaign=runtime-outreach` });
+    expect(runtime.status).toBe(303);
+    expect(runtime.headers.get("Location")).toBe("/thanks/?form=exposure-review");
+    expect(sqlite.prepare("SELECT email, use_case, source, campaign FROM exposure_review_requests ORDER BY use_case").all())
+      .toEqual([
+        { email: "lead@example.com", use_case: "coding-agent-skills", source: "coding-agent-skills", campaign: "skills-outreach" },
+        { email: "lead@example.com", use_case: "runtime-protection", source: "runtime-protection", campaign: "runtime-outreach" },
+      ]);
+    expect(sqlite.prepare("SELECT email FROM waitlist_signups").all()).toEqual([]);
+  });
+
+  it("requires a recognized use case and source before saving an exposure review", async () => {
+    const review = { email: "lead@example.com", useCase: "runtime-protection", source: "homepage" };
+    expect((await post("exposure-review", { ...review, useCase: "" })).status).toBe(400);
+    expect((await post("exposure-review", { ...review, source: "unknown" })).status).toBe(400);
+    expect(sqlite.prepare("SELECT email FROM exposure_review_requests").all()).toEqual([]);
   });
 
   it("accepts browser FormData and saves a voice audit request independently", async () => {
