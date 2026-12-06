@@ -1,0 +1,57 @@
+---
+import { exposureReviewSources, exposureReviewUseCases } from '../lib/exposure-review';
+
+interface Props {
+  source: keyof typeof exposureReviewSources;
+  useCase?: keyof typeof exposureReviewUseCases;
+}
+
+const { source, useCase } = Astro.props;
+---
+
+<section class="a-cta" id="exposure-review" aria-labelledby="exposure-review-heading">
+  <div class="wrap">
+    <div>
+      <h2 id="exposure-review-heading">Bring one workflow</h2>
+      <p>A redacted example is enough. We'll email you to set up a 20-minute review and work out what to check first.</p>
+      <img class="robot" src="/assets/img/w/robot-shield.webp" width="520" height="536" alt="" loading="lazy" />
+    </div>
+    <form class="a-form" action="/api/exposure-review" method="post" data-site-form data-exposure-review-form>
+      <input type="hidden" name="source" value={source} />
+      <input type="hidden" name="campaign" />
+      <div hidden>
+        <label for="review-website">Leave this field empty</label>
+        <input id="review-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <div>
+        <label for="review-email">Work email</label>
+        <input id="review-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@company.com" required />
+      </div>
+      <div>
+        <label for="review-use-case">What should we review?</label>
+        <select id="review-use-case" name="useCase" required>
+          <option value="" selected={!useCase} disabled>Choose a workflow</option>
+          {Object.entries(exposureReviewUseCases).map(([value, label]) => (
+            <option value={value} selected={value === useCase}>{label}</option>
+          ))}
+        </select>
+      </div>
+      <button class="btn" type="submit">Request an exposure review</button>
+      <p class="form-note" data-form-status role="status"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { exposureReviewCampaignFromUrl } from '../lib/exposure-review';
+
+  const field = document.querySelector<HTMLInputElement>('[data-exposure-review-form] input[name="campaign"]');
+  if (field) {
+    field.defaultValue = exposureReviewCampaignFromUrl(location.href, location.origin) ||
+      exposureReviewCampaignFromUrl(document.referrer, location.origin);
+  }
+</script>
+
+<style>
+  #exposure-review h2 + p { margin-top: 12px; }
+</style>

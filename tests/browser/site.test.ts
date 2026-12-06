@@ -49,15 +49,21 @@ test('mobile navigation reaches the solutions and the homepage fits the screen',
   try {
     const response = await page.goto(origin);
     expect(response?.ok()).toBe(true);
-    await page.getByRole('heading', { level: 1, name: 'Secure your AI agents from code to cloud' }).waitFor();
+    expect(await page.getByRole('heading', { level: 1 }).innerText())
+      .toBe('Find the security risks in the AI agents your teams build and use.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    const useCases = page.getByRole('region', { name: 'Where do you want to start?' });
+    expect(await useCases.getByRole('link', { name: 'Coding-agent skills' }).getAttribute('href'))
+      .toBe('/solutions/use-cases/coding-agent-skills/');
+    expect(await useCases.getByRole('link', { name: 'Runtime protection' }).getAttribute('href'))
+      .toBe('/solutions/use-cases/runtime-protection/');
     const login = page.getByRole('link', { name: 'Log in', exact: true });
     await login.waitFor();
     expect(await login.getAttribute('href')).toBe('https://app.zasp.dev');
     await page.getByText('Menu', { exact: true }).click();
     const menu = page.getByRole('navigation', { name: 'Primary' });
-    await menu.getByText('Solutions', { exact: true }).click();
-    await menu.getByRole('link', { name: 'Use cases', exact: true }).click();
+    await menu.getByText('Use cases', { exact: true }).click();
+    await menu.getByRole('link', { name: 'Use cases overview', exact: true }).click();
     await page.waitForURL('**/solutions/use-cases/');
     expect(await page.locator('main h1').count()).toBe(1);
   } finally {
@@ -65,21 +71,40 @@ test('mobile navigation reaches the solutions and the homepage fits the screen',
   }
 });
 
-test('the homepage sends the form and displays the response', async () => {
+test.each([
+  { path: '/', source: 'homepage', useCase: 'agent-discovery', initial: '' },
+  { path: '/solutions/use-cases/coding-agent-skills/', source: 'coding-agent-skills', useCase: 'coding-agent-skills', initial: 'coding-agent-skills' },
+  { path: '/solutions/use-cases/runtime-protection/', source: 'runtime-protection', useCase: 'runtime-protection', initial: 'runtime-protection' },
+])('the exposure review form at $path submits the workflow and campaign', async ({ path, source, useCase, initial }) => {
   const page = await browser.newPage();
   try {
-    await page.route('**/api/waitlist', async route => {
+    await page.route('**/api/exposure-review', async route => {
       expect(route.request().method()).toBe('POST');
       const body = new URLSearchParams(route.request().postData() ?? '');
       expect(body.get('email')).toBe('reader@example.com');
-      expect(body.get('source')).toBe('demo');
-      await route.fulfill({ json: { message: 'Demo request received.' } });
+      expect(body.get('source')).toBe(source);
+      expect(body.get('useCase')).toBe(useCase);
+      expect(body.get('campaign')).toBe('december-outreach');
+      await route.fulfill({ json: { message: 'We received your exposure review request.' } });
     });
-    await page.goto(`${origin}/#demo`);
-    const form = page.locator('#demo form');
+    const startPath = source === 'coding-agent-skills' ? '/' : path;
+    expect((await page.goto(`${origin}${startPath}?utm_campaign=december-outreach`))?.ok()).toBe(true);
+    if (startPath !== path) {
+      const useCases = page.getByRole('region', { name: 'Where do you want to start?' });
+      await useCases.getByRole('link', { name: 'Coding-agent skills' }).click();
+      await page.waitForURL(url => url.pathname === path);
+    }
+    const callToAction = page.getByRole('main').getByRole('link', { name: 'Request an exposure review', exact: true }).first();
+    expect(await callToAction.count()).toBe(1);
+    await callToAction.click();
+    await page.waitForURL(url => url.hash === '#exposure-review');
+    const form = page.locator('#exposure-review form');
+    const workflow = form.getByLabel('What should we review?');
+    expect(await workflow.inputValue()).toBe(initial);
+    if (!initial) await workflow.selectOption(useCase);
     await form.getByLabel('Work email').fill('reader@example.com');
-    await form.getByRole('button', { name: 'Get a demo' }).click();
-    await form.getByText('Demo request received.').waitFor();
+    await form.getByRole('button', { name: 'Request an exposure review' }).click();
+    await form.getByText('We received your exposure review request.').waitFor();
   } finally {
     await page.close();
   }

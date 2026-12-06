@@ -1,5 +1,6 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
+import ExposureReview from "../../../components/ExposureReview.astro";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import { solutionCategories } from "../../../data/solutions";
 
@@ -23,6 +24,11 @@ const { category, page } = Astro.props;
       </p>
       <h1>{page.title}</h1>
       <p class="lede">{page.description}</p>
+      {page.exposureReview && (
+        <div class="site-actions">
+          <a class="btn" href="#exposure-review">Request an exposure review</a>
+        </div>
+      )}
     </div>
   </section>
 
@@ -33,17 +39,70 @@ const { category, page } = Astro.props;
           <section>
             <h2>{section.heading}</h2>
             <p>{section.text}</p>
+            {section.example && (
+              <figure class="solution-example">
+                <figcaption>
+                  <strong>{section.example.title}</strong>
+                  <p>{section.example.scope}</p>
+                </figcaption>
+                <dl>
+                  {section.example.rows.map((row) => (
+                    <div>
+                      <dt>{row.label}</dt>
+                      <dd>{row.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {section.example.followUp && <p>{section.example.followUp}</p>}
+                {section.example.link && (
+                  <a class="link" href={section.example.link.href}>{section.example.link.label} <span aria-hidden="true">→</span></a>
+                )}
+              </figure>
+            )}
           </section>
         ))}
       </div>
       <div class="site-actions">
-        <a class="btn" href="/#demo">Get a demo</a>
+        {!page.exposureReview && <a class="btn" href="/#exposure-review">Request an exposure review</a>}
         <a class="link" href={page.reference.href}>{page.reference.label} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
+  {page.exposureReview && (
+    <ExposureReview source={page.exposureReview} useCase={page.exposureReview} />
+  )}
 </SiteLayout>
 
 <style>
   .site-prose section + section { margin-top: 32px; }
+
+  .solution-example {
+    display: grid;
+    gap: 0.875rem;
+    margin: 1rem 0 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--zasp-mist);
+    font-size: 0.95rem;
+  }
+
+  .solution-example figcaption p { margin-top: 0.25rem; }
+  .solution-example figcaption strong { font-size: 1.05rem; }
+  .solution-example dl { margin: 0; }
+  .solution-example dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.25rem 1rem;
+    padding-block: 0.625rem;
+    border-top: 1px solid var(--line);
+  }
+  .solution-example dl > div:last-child { border-bottom: 1px solid var(--line); }
+  .solution-example dt { font-weight: 600; color: var(--ink-d); }
+  .solution-example dd { margin-inline-start: 0; }
+  .solution-example .link { justify-self: start; }
+
+  @media (max-width: 480px) {
+    .solution-example dl > div { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

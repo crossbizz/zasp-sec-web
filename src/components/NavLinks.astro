@@ -1,15 +1,24 @@
 ---
+import { exposureReviewSources } from '../lib/exposure-review';
 import { docsUrl, resourceLinks, solutionLinks } from '../lib/site';
 
 const { pathname } = Astro.url;
+const useCases = {
+  label: 'Use cases',
+  href: '/solutions/use-cases/',
+  children: [
+    { label: 'Coding-agent skills', href: exposureReviewSources['coding-agent-skills'] },
+    { label: 'Runtime protection', href: exposureReviewSources['runtime-protection'] },
+  ],
+};
 const groups = [
-  { label: 'Solutions', href: '/solutions/', children: solutionLinks },
+  useCases,
+  { label: 'Solutions', href: '/solutions/', children: solutionLinks.filter(link => link.href !== useCases.href) },
   { label: 'Resources', href: '/resources/', children: resourceLinks },
 ];
 const isCurrent = (href: string) => pathname === href ? 'page' : undefined;
 ---
 
-<a href="/#path">Code to cloud</a>
 {groups.map(group => (
   <details class="site-nav-group" data-nav-group>
     <summary>{group.label}</summary>
@@ -21,6 +30,7 @@ const isCurrent = (href: string) => pathname === href ? 'page' : undefined;
     </div>
   </details>
 ))}
+<a href="/#path">Code to cloud</a>
 <a href="/pricing/" aria-current={isCurrent('/pricing/')}>Pricing</a>
 <a href="/about/" aria-current={isCurrent('/about/')}>About</a>
 <a href={`${docsUrl}/introduction`}>Docs</a>

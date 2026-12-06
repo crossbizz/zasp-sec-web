@@ -1,8 +1,15 @@
+import {
+  exposureReviewCampaignFromUrl,
+  exposureReviewCampaignPattern,
+  exposureReviewSources,
+  exposureReviewUseCases,
+} from "../../src/lib/exposure-review";
+
 export type FormEnv = {
   WAITLIST_DB?: D1Database;
 };
 
-type Form = "waitlist" | "demo" | "voice-agent-audit";
+type Form = "waitlist" | "demo" | "voice-agent-audit" | "exposure-review";
 type Fields = FormData | Record<string, unknown>;
 
 const maxBodyBytes = 16_384;
@@ -20,6 +27,10 @@ const forms = {
   "voice-agent-audit": {
     back: "/resources/voice-agent-audit/#request-audit",
     confirmation: "We received your voice agent audit request.",
+  },
+  "exposure-review": {
+    back: "/#exposure-review",
+    confirmation: "We received your exposure review request.",
   },
 };
 
@@ -117,7 +128,7 @@ function validAgentUrl(fields: Fields): string {
   throw new FormError(400, message);
 }
 
-function formResponse(form: Form, expectsJson: boolean, status: number, message: string): Response {
+function formResponse(form: Form, expectsJson: boolean, status: number, message: string, back: string): Response {
   const headers = new Headers({
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
@@ -139,7 +150,7 @@ function formResponse(form: Form, expectsJson: boolean, status: number, message:
 <main>
   <h1>We couldn't submit your request</h1>
   <p>${message}</p>
-  <p><a href="${forms[form].back}">Return to the form</a></p>
+  <p><a href="${back}">Return to the form</a></p>
 </main>
 </html>`, { status, headers });
 }
@@ -147,18 +158,21 @@ function formResponse(form: Form, expectsJson: boolean, status: number, message:
 export async function handleSubmission(
   request: Request,
   database: D1Database | undefined,
-  endpoint: "waitlist" | "voice-agent-audit",
+  endpoint: Exclude<Form, "demo">,
 ): Promise<Response> {
   let form: Form = endpoint;
+  let back: string | undefined;
   const mediaType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
   const expectsJson = mediaType === "application/json" || Boolean(
     request.headers.get("accept")?.split(",").some((type) => type.split(";")[0]?.trim().toLowerCase() === "application/json"),
   );
-  const reply = (status: number, message: string) => formResponse(form, expectsJson, status, message);
+  const reply = (status: number, message: string) =>
+    formResponse(form, expectsJson, status, message, back ?? forms[form].back);
 
   if (request.method !== "POST") return reply(405, "Submit the form using POST.");
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  const origin = new URL(request.url).origin;
+  const requestOrigin = request.headers.get("origin");
+  if (requestOrigin && requestOrigin !== origin) {
     return reply(403, "Submit this form from the Zasp website.");
   }
 
@@ -174,16 +188,41 @@ export async function handleSubmission(
       return reply(200, forms[form].confirmation);
     }
 
+    let reviewSource: keyof typeof exposureReviewSources | undefined;
+    if (form === "exposure-review") {
+      const sourceMessage = "Return to the Zasp form and try again.";
+      const source = field(fields, "source", 40, sourceMessage);
+      if (!Object.hasOwn(exposureReviewSources, source)) throw new FormError(400, sourceMessage);
+      reviewSource = source as keyof typeof exposureReviewSources;
+      back = `${exposureReviewSources[reviewSource]}#exposure-review`;
+    }
+
     const email = validEmail(fields);
     if (!database) return reply(503, "We couldn't save your request. Please try again in a moment.");
 
-    const statement = form === "voice-agent-audit"
-      ? database.prepare(`INSERT INTO voice_agent_audit_requests (email, agent_url, details)
+    let statement: D1PreparedStatement;
+    if (reviewSource) {
+      const useCaseMessage = "Choose what you want us to review.";
+      const useCase = field(fields, "useCase", 40, useCaseMessage);
+      if (!Object.hasOwn(exposureReviewUseCases, useCase)) throw new FormError(400, useCaseMessage);
+      const campaignMessage = "Return to the Zasp form and try again.";
+      const submittedCampaign = field(fields, "campaign", 100, campaignMessage);
+      if (submittedCampaign && !exposureReviewCampaignPattern.test(submittedCampaign)) {
+        throw new FormError(400, campaignMessage);
+      }
+      const campaign = submittedCampaign || exposureReviewCampaignFromUrl(request.headers.get("referer"), origin);
+      statement = database.prepare(`INSERT INTO exposure_review_requests (email, use_case, source, campaign)
+          VALUES (?, ?, ?, ?) ON CONFLICT (email, use_case) DO NOTHING`)
+        .bind(email, useCase, reviewSource, campaign);
+    } else if (form === "voice-agent-audit") {
+      statement = database.prepare(`INSERT INTO voice_agent_audit_requests (email, agent_url, details)
           VALUES (?, ?, ?) ON CONFLICT (email, agent_url, details) DO NOTHING`)
-        .bind(email, validAgentUrl(fields), field(fields, "details", 1200, "Use 1,200 characters or fewer for the details."))
-      : database.prepare(`INSERT INTO waitlist_signups (email, source, interest)
+        .bind(email, validAgentUrl(fields), field(fields, "details", 1200, "Use 1,200 characters or fewer for the details."));
+    } else {
+      statement = database.prepare(`INSERT INTO waitlist_signups (email, source, interest)
           VALUES (?, ?, ?) ON CONFLICT (email, source) DO NOTHING`)
         .bind(email, form === "demo" ? "demo" : "early-access", field(fields, "interest", 160, "Use 160 characters or fewer for your area of interest."));
+    }
 
     const result = await statement.run();
     if (!result.success) throw new Error("D1 write did not succeed.");

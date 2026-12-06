@@ -1,9 +1,11 @@
 ---
 import Logo from './Logo.astro';
 import NavLinks from './NavLinks.astro';
+import { exposureReviewSources } from '../lib/exposure-review';
 import { appUrl } from '../lib/site';
 
-const demoHref = Astro.url.pathname === '/' ? '#demo' : '/#demo';
+const hasReview = Object.values(exposureReviewSources).some(path => path === Astro.url.pathname);
+const reviewHref = hasReview ? '#exposure-review' : '/#exposure-review';
 ---
 
 <header class="w-nav a-nav" data-nav>
@@ -12,12 +14,12 @@ const demoHref = Astro.url.pathname === '/' ? '#demo' : '/#demo';
     <nav class="w-links site-desktop-nav" aria-label="Primary"><NavLinks /></nav>
     <div class="w-right">
       <a class="site-login" href={appUrl}>Log in</a>
-      <a class="btn btn-sm site-header-demo" href={demoHref}>Get a demo</a>
+      <a class="btn btn-sm site-header-demo" href={reviewHref}>Request an exposure review</a>
       <details class="site-mobile-menu" data-nav-group>
         <summary>Menu</summary>
         <nav class="site-mobile-panel" aria-label="Primary">
           <NavLinks />
-          <a class="btn btn-sm" href={demoHref}>Get a demo</a>
+          <a class="btn btn-sm" href={reviewHref}>Request an exposure review</a>
         </nav>
       </details>
     </div>
