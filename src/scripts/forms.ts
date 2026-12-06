@@ -1,3 +1,5 @@
+import { captureEarlyAccessSubmission, captureExposureReviewSubmission } from './analytics';
+
 const planField = document.querySelector<HTMLSelectElement>('[data-plan]');
 if (planField) {
   const plan = new URLSearchParams(location.search).get('plan');
@@ -36,7 +38,14 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-site-fo
       }
       status.textContent = result.message;
       status.dataset.state = response.ok ? 'success' : 'error';
-      if (response.ok) form.reset();
+      if (response.ok) {
+        form.reset();
+        if (form.hasAttribute('data-exposure-review-form')) {
+          captureExposureReviewSubmission(body.get('source'), body.get('useCase'));
+        } else if (body.get('source') === 'early-access' && planField?.form === form) {
+          captureEarlyAccessSubmission(body.get('interest'));
+        }
+      }
     } catch {
       status.textContent = 'We couldn\'t send the form. Please try again.';
       status.dataset.state = 'error';

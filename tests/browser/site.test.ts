@@ -124,3 +124,40 @@ test('the supplied homepage code tabs support keyboard selection', async () => {
     await page.close();
   }
 });
+
+test('pricing shows the annual terms, plan limits, and the matching inquiry links', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    expect((await page.goto(`${origin}/pricing/`))?.ok()).toBe(true);
+    const main = page.getByRole('main');
+    const text = await main.innerText();
+    expect(text).toMatch(/\$5,000\s*(?:\/|per\s+)year/i);
+    expect(text).toMatch(/from\s+\$20,000\s*(?:\/|per\s+)year/i);
+    expect(text).toMatch(/per organization/i);
+    expect(text).toMatch(/shared SaaS/i);
+
+    const comparison = main.getByRole('table', { name: 'Compare plans' });
+    expect(await comparison.getByRole('columnheader').allTextContents())
+      .toEqual(['Coverage', 'Free', 'Startup', 'Enterprise']);
+    const discovery = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Discovery' }) });
+    const discoveryText = await discovery.innerText();
+    expect(discoveryText).toContain('5 active connections');
+    expect(discoveryText).toContain('20 active connections');
+    const team = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Team scope' }) });
+    const teamText = await team.innerText();
+    expect(teamText).toContain('1 workspace, 3 environments');
+    expect(teamText).toContain('3 workspaces, 9 environments');
+    expect(teamText).toMatch(/corporate SSO.*live sign-in test/i);
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    for (const plan of ['free', 'startup', 'enterprise']) {
+      expect(await main.locator(`a[href="/early-access/?plan=${plan}"]`).count()).toBe(1);
+    }
+    await main.locator('a[href="/early-access/?plan=enterprise"]').click();
+    await page.waitForURL(url => url.pathname === '/early-access/' && url.searchParams.get('plan') === 'enterprise');
+    const selectedPlan = main.getByLabel('Which plan are you considering?');
+    await expect.poll(() => selectedPlan.inputValue()).toBe('enterprise');
+  } finally {
+    await page.close();
+  }
+});

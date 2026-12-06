@@ -5,26 +5,80 @@ const plans = [
   {
     name: 'Free',
     price: '$0',
-    description: 'See where to start with your first AI agent.',
+    description: 'Check your AI tooling on one machine.',
     action: 'Join the free waitlist',
     href: '/early-access/?plan=free',
     primary: false,
   },
   {
     name: 'Startup',
-    price: '$1,000',
-    description: 'For teams shipping AI features and figuring out who owns the fixes.',
+    price: '$5,000',
+    period: '/year',
+    description: 'Keep watch across five connected sources.',
     action: 'Ask about Startup',
     href: '/early-access/?plan=startup',
     primary: true,
   },
   {
     name: 'Enterprise',
-    price: '$5,000',
-    description: 'For security teams reviewing agents across multiple teams and environments.',
+    price: '$20,000',
+    period: '/year',
+    startingPrice: true,
+    description: 'Cover more teams and collect evidence for audits.',
     action: 'Talk to us about Enterprise',
     href: '/early-access/?plan=enterprise',
     primary: false,
+  },
+];
+
+const coverage = [
+  {
+    label: 'Best for',
+    details: [
+      'A developer checking their own AI tooling.',
+      'A team that needs a continuous view of its AI agent security posture.',
+      'A security team covering several teams or environments.',
+    ],
+  },
+  {
+    label: 'Discovery',
+    details: [
+      'Local Claude Code and Codex skill scans plus supported MCP declarations.',
+      'Continuous inventory of agents, tools, identities, and runtimes across 5 active connections.',
+      'Startup discovery across 20 active connections at the starting price.',
+    ],
+  },
+  {
+    label: 'Risk and evidence',
+    details: [
+      'Local HTML inventory and JSON scan results.',
+      'Prioritized findings, ownership, coverage gaps, supported attack paths, and a per-agent AI bill of materials in CycloneDX JSON.',
+      'Adds framework and audit views, plus generated per-agent evidence packs in JSON and Markdown.',
+    ],
+  },
+  {
+    label: 'Team scope',
+    details: [
+      'Local CLI.',
+      '1 workspace, 3 environments, and standard sign-in.',
+      '3 workspaces, 9 environments. Corporate SSO depends on a successful live sign-in test.',
+    ],
+  },
+  {
+    label: 'Refresh and history',
+    details: [
+      'Run a scan whenever you need it.',
+      'One sync per source per 24 hours, shared by scheduled and manual runs. 30 days of sync history.',
+      'Daily sync and 90 days of sync history. Faster refresh by quote.',
+    ],
+  },
+  {
+    label: 'Setup and advanced coverage',
+    details: [
+      'Documentation.',
+      'Guided setup instructions and email support.',
+      'Guided onboarding. We scope managed endpoints, hosted enforcement, scheduled testing, and dedicated deployment separately.',
+    ],
   },
 ];
 ---
@@ -34,22 +88,118 @@ const plans = [
     <div class="wrap">
       <p class="site-kicker">Pricing</p>
       <h1>Find your Zasp plan</h1>
-      <p class="lede">Start with one agent or bring us the whole inventory. If you're still working out which plan fits, tell us how your team uses AI.</p>
+      <p class="lede">Start with the tools on your own machine. For continuous coverage, pick a plan based on how many sources your team needs to connect.</p>
+      <p class="pricing-terms">Paid plans are billed annually per organization on shared SaaS.</p>
     </div>
   </section>
   <section class="site-section" aria-label="Plans">
     <div class="wrap">
-      <div class="site-grid">
+      <div class="site-grid pricing-plans">
         {plans.map(plan => (
           <article class:list={['site-card', 'site-plan', { 'site-plan-primary': plan.primary }]}>
             <h2>{plan.name}</h2>
-            <div class="site-price">{plan.price}</div>
+            <div class="site-price">
+              {plan.startingPrice && <span class="price-term">From{' '}</span>}
+              <span class="price-amount">{plan.price}{plan.period && <span class="price-term">{plan.period}</span>}</span>
+            </div>
             <p>{plan.description}</p>
             <a class:list={['btn', 'btn-sm', { 'btn-ghost': !plan.primary }]} href={plan.href}>{plan.action}</a>
           </article>
         ))}
       </div>
-      <p class="site-plans-note">For billing terms and plan details, send us the plan you're considering.</p>
+    </div>
+  </section>
+  <section class="site-section" aria-labelledby="compare-plans">
+    <div class="wrap">
+      <h2 id="compare-plans">Compare plans</h2>
+      <p class="comparison-hint">Scroll across to see all three plans.</p>
+      <div class="pricing-comparison" role="region" aria-label="Plan limits" tabindex="0">
+        <table aria-labelledby="compare-plans">
+          <thead>
+            <tr>
+              <th scope="col">Coverage</th>
+              {plans.map(plan => <th scope="col">{plan.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {coverage.map(row => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {row.details.map(detail => <td>{detail}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .pricing-terms {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .site-price { font-size: clamp(2rem, 3.5vw, 3rem); }
+  .price-amount { white-space: nowrap; }
+  .price-term {
+    color: var(--ink);
+    font: 500 0.95rem var(--b);
+    letter-spacing: normal;
+  }
+
+  .comparison-hint { display: none; }
+  .pricing-comparison {
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .pricing-comparison:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .pricing-comparison table {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 0.95rem;
+  }
+
+  .pricing-comparison :is(th, td) {
+    padding: 0.875rem clamp(0.875rem, 2vw, 1.25rem);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pricing-comparison tbody tr:last-child > * { border-bottom: 0; }
+
+  .pricing-comparison th {
+    color: var(--ink-d);
+    font-weight: 600;
+  }
+
+  .pricing-comparison thead th { background: var(--blue-soft); }
+  .pricing-comparison tbody th { background: var(--zasp-mist); }
+
+  .pricing-comparison tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    width: clamp(7.5rem, 15vw, 11rem);
+    border-inline-end: 1px solid var(--line);
+  }
+
+  @media (max-width: 49.125rem) {
+    .comparison-hint { display: block; }
+  }
+
+  @media (max-width: 760px) {
+    .pricing-plans { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

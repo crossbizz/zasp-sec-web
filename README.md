@@ -66,4 +66,18 @@ The first response should redirect to `https://www.zasp.dev/blog/?source=redirec
 
 ## Analytics
 
-PostHog is off by default. To enable it, set `PUBLIC_POSTHOG_KEY` as a GitHub repository variable. Use `PUBLIC_POSTHOG_HOST` if your project uses an endpoint other than `https://us.i.posthog.com`. PostHog only runs on `www.zasp.dev`, in cookieless mode with autocapture and session replay disabled.
+Set `POSTHOG_API_KEY` in the GitHub `production` environment to the public project token beginning with `phc_`. The deployment uses `POSTHOG_HOST` if set and defaults to the US ingestion host. The project token selects the PostHog project.
+
+For a direct Pages deployment, run `node scripts/configure-posthog-deploy.mjs /path/to/dist` from the repository root before uploading the checked build. The script reads the ignored `.env` file or the process environment and writes the public analytics configuration into the build directory.
+
+PostHog runs on `www.zasp.dev` when the deployment has an analytics configuration. Enable cookieless tracking in PostHog under **Settings → Project → Web analytics**. The site uses cookieless tracking with autocapture, person profiles, and session replay disabled. Form events carry the source and selected workflow or plan. Work email stays in the request to Zasp.
+
+### Homepage copy experiments
+
+Use the multivariate flag `zasp-homepage-copy` with `control` as the baseline. For a test variant, attach a JSON payload with `headline`, `cta`, or both. The two fields change the homepage headline and the label on its exposure review link.
+
+```json
+{"headline":"See what your AI agents can access before they act."}
+```
+
+Use Properties bucketing for the flag. The built-in flag exposure event counts a variant after the page applies it. Use `exposure_review_submitted` for completed review requests, `homepage_review_clicked` for hero CTA clicks, and `early_access_submitted` for waitlist signups. Cookieless IDs rotate daily, so measure conversion within the same day.
