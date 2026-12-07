@@ -1,9 +1,6 @@
 const nav = document.querySelector<HTMLElement>('[data-nav]');
 if (nav) {
   const groups = [...nav.querySelectorAll<HTMLDetailsElement>('[data-nav-group]')];
-  const updateBorder = () => nav.classList.toggle('scrolled', window.scrollY > 8);
-  updateBorder();
-  window.addEventListener('scroll', updateBorder, { passive: true });
 
   for (const group of groups) {
     group.addEventListener('toggle', () => {

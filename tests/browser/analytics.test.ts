@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 const website = 'https://www.zasp.dev';
 const analytics = 'https://us.i.posthog.com';
 const flag = 'zasp-homepage-copy';
-const baseline = 'Find the security risks in the AI agents your teams build and use.';
+const baseline = 'Find security risks in your AI agents.';
 const mime: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -95,7 +95,10 @@ test('the homepage applies a valid cookieless copy variant and records one expos
   try {
     await page.goto(website);
     await page.getByRole('heading', { level: 1, name: 'Review the skills your agents use.' }).waitFor({ timeout: 4_000 });
-    const link = page.getByRole('main').getByRole('link', { name: 'Review one workflow' });
+    const main = page.getByRole('main');
+    expect(await main.getByText('AI SPM', { exact: true }).isVisible()).toBe(true);
+    expect(await main.getByText('AI security posture management', { exact: true }).isVisible()).toBe(true);
+    const link = main.getByRole('link', { name: 'Review one workflow' });
     expect(await link.getAttribute('href')).toBe('#exposure-review');
     expect(await link.locator('svg').count()).toBe(1);
     await link.click();

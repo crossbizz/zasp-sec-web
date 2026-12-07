@@ -50,7 +50,7 @@ test('mobile navigation reaches the solutions and the homepage fits the screen',
     const response = await page.goto(origin);
     expect(response?.ok()).toBe(true);
     expect(await page.getByRole('heading', { level: 1 }).innerText())
-      .toBe('Find the security risks in the AI agents your teams build and use.');
+      .toBe('Find security risks in your AI agents.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     const useCases = page.getByRole('region', { name: 'Where do you want to start?' });
     expect(await useCases.getByRole('link', { name: 'Coding-agent skills' }).getAttribute('href'))
