@@ -6,6 +6,7 @@ import { appUrl } from '../lib/site';
 
 const hasReview = Object.values(exposureReviewSources).some(path => path === Astro.url.pathname);
 const reviewHref = hasReview ? '#exposure-review' : '/#exposure-review';
+const onPricingFlow = ['/pricing/', '/early-access/'].includes(Astro.url.pathname);
 ---
 
 <header class="w-nav a-nav" data-nav>
@@ -14,12 +15,12 @@ const reviewHref = hasReview ? '#exposure-review' : '/#exposure-review';
     <nav class="w-links site-desktop-nav" aria-label="Primary"><NavLinks /></nav>
     <div class="w-right">
       <a class="site-login" href={appUrl}>Log in</a>
-      <a class="btn btn-sm site-header-demo" href={reviewHref}>Request an exposure review</a>
+      <a class:list={['btn btn-sm site-header-demo', { 'btn-ghost': onPricingFlow }]} href={reviewHref}>Request an exposure review</a>
       <details class="site-mobile-menu" data-nav-group>
         <summary>Menu</summary>
         <nav class="site-mobile-panel" aria-label="Primary">
           <NavLinks />
-          <a class="btn btn-sm" href={reviewHref}>Request an exposure review</a>
+          <a class:list={['btn btn-sm', { 'btn-ghost': onPricingFlow }]} href={reviewHref}>Request an exposure review</a>
         </nav>
       </details>
     </div>

@@ -125,38 +125,141 @@ test('the supplied homepage code tabs support keyboard selection', async () => {
   }
 });
 
-test('pricing shows the annual terms, plan limits, and the matching inquiry links', async () => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const planDetailTerms = [
+  'Discovery',
+  'Risk and evidence',
+  'Team scope',
+  'Refresh and history',
+  'Setup and advanced coverage',
+];
+
+test('desktop pricing keeps prices, actions, and aligned details inside each plan card', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const plans = [
+    {
+      name: 'Free', slug: 'free', price: /\$0\b/,
+      details: [/Claude Code.*Codex.*MCP declarations/i, /HTML.*JSON/i, /local CLI/i, /whenever/i, /documentation/i],
+    },
+    {
+      name: 'Startup', slug: 'startup', price: /\$5,000\s*\/year/,
+      details: [
+        /5 active connections/i,
+        /CycloneDX JSON/i,
+        /1 workspace,\s*3 environments/i,
+        /(?:1|one) sync per source per 24 hours.*shared by scheduled and manual runs.*30 days/is,
+        /email support/i,
+      ],
+    },
+    {
+      name: 'Enterprise', slug: 'enterprise', price: /from\s+\$20,000\s*\/year/i,
+      details: [
+        /20 active connections.*starting price/is,
+        /JSON.*Markdown/is,
+        /3 workspaces,\s*9 environments.*corporate SSO.*live sign-in test/is,
+        /daily sync.*90 days.*by quote/is,
+        /managed endpoints.*hosted enforcement.*scheduled testing.*dedicated deployment.*separately/is,
+      ],
+    },
+  ];
+  try {
+    expect((await page.goto(`${origin}/pricing/`))?.ok()).toBe(true);
+    await page.evaluate(() => document.fonts.ready);
+    const main = page.getByRole('main');
+    expect(await main.innerText()).toMatch(/annually per organization on shared SaaS/i);
+    expect(await main.getByRole('article').count()).toBe(plans.length);
+    expect(await main.getByRole('table', { includeHidden: true }).count()).toBe(0);
+
+    let referenceTops: number[] | undefined;
+    for (const plan of plans) {
+      const card = main.getByRole('article', { name: plan.name, exact: true });
+      expect(await card.innerText()).toMatch(plan.price);
+      expect(await card.getByRole('link').getAttribute('href')).toBe(`/early-access/?plan=${plan.slug}`);
+      const terms = card.locator('dl dt');
+      expect(await terms.allInnerTexts()).toEqual(planDetailTerms);
+      const definitions = await card.locator('dl dd').allInnerTexts();
+      expect(definitions).toHaveLength(plan.details.length);
+      plan.details.forEach((detail, index) => expect(definitions[index]).toMatch(detail));
+
+      const tops: number[] = [];
+      for (const item of [card, ...await terms.all()]) {
+        const box = await item.boundingBox();
+        expect(box).not.toBeNull();
+        tops.push(box!.y);
+      }
+      if (referenceTops) {
+        for (const [index, top] of tops.entries()) {
+          expect(Math.abs(top - referenceTops[index])).toBeLessThan(2);
+        }
+      } else {
+        referenceTops = tops;
+      }
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('the mobile plan selector works without JavaScript or horizontal scrolling', async () => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, javaScriptEnabled: false,
+  });
   try {
     expect((await page.goto(`${origin}/pricing/`))?.ok()).toBe(true);
     const main = page.getByRole('main');
-    const text = await main.innerText();
-    expect(text).toMatch(/\$5,000\s*(?:\/|per\s+)year/i);
-    expect(text).toMatch(/from\s+\$20,000\s*(?:\/|per\s+)year/i);
-    expect(text).toMatch(/per organization/i);
-    expect(text).toMatch(/shared SaaS/i);
+    const picker = main.getByRole('group', { name: 'Plans', exact: true });
+    const startup = picker.getByRole('radio', { name: 'Startup', exact: true });
+    expect(await startup.isChecked()).toBe(true);
+    await startup.focus();
 
-    const comparison = main.getByRole('table', { name: 'Compare plans' });
-    expect(await comparison.getByRole('columnheader').allTextContents())
-      .toEqual(['Coverage', 'Free', 'Startup', 'Enterprise']);
-    const discovery = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Discovery' }) });
-    const discoveryText = await discovery.innerText();
-    expect(discoveryText).toContain('5 active connections');
-    expect(discoveryText).toContain('20 active connections');
-    const team = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Team scope' }) });
-    const teamText = await team.innerText();
-    expect(teamText).toContain('1 workspace, 3 environments');
-    expect(teamText).toContain('3 workspaces, 9 environments');
-    expect(teamText).toMatch(/corporate SSO.*live sign-in test/i);
-
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    for (const plan of ['free', 'startup', 'enterprise']) {
-      expect(await main.locator(`a[href="/early-access/?plan=${plan}"]`).count()).toBe(1);
+    for (const plan of ['Startup', 'Enterprise', 'Free']) {
+      expect(await picker.getByRole('radio', { name: plan, exact: true }).isChecked()).toBe(true);
+      expect(await main.getByRole('article').count()).toBe(1);
+      const card = main.getByRole('article', { name: plan, exact: true });
+      expect(await card.isVisible()).toBe(true);
+      expect(await card.locator('dl dt').allInnerTexts()).toEqual(planDetailTerms);
+      expect(await card.getByRole('link').getAttribute('href')).toBe(`/early-access/?plan=${plan.toLowerCase()}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      expect(await card.evaluate(element => element.scrollWidth)).toBe(await card.evaluate(element => element.clientWidth));
+      if (plan !== 'Free') await page.keyboard.press('ArrowRight');
     }
-    await main.locator('a[href="/early-access/?plan=enterprise"]').click();
-    await page.waitForURL(url => url.pathname === '/early-access/' && url.searchParams.get('plan') === 'enterprise');
-    const selectedPlan = main.getByLabel('Which plan are you considering?');
-    await expect.poll(() => selectedPlan.inputValue()).toBe('enterprise');
+  } finally {
+    await page.close();
+  }
+});
+
+test('each pricing action carries its plan into the early-access form', async () => {
+  const page = await browser.newPage();
+  const plans = [
+    { slug: 'free', name: 'Free', action: 'Join the free waitlist' },
+    { slug: 'startup', name: 'Startup', action: 'Request Startup access' },
+    { slug: 'enterprise', name: 'Enterprise', action: 'Request Enterprise access' },
+  ];
+  try {
+    const main = page.getByRole('main');
+    for (const plan of plans) {
+      await page.goto(`${origin}/pricing/`);
+      await main.getByRole('article', { name: plan.name }).getByRole('link', { name: plan.action }).click();
+      await page.waitForURL(url => url.pathname === '/early-access/' && url.searchParams.get('plan') === plan.slug);
+      await main.getByRole('heading', { name: `${plan.name} early access`, level: 1 }).waitFor();
+      expect(await main.getByLabel('Which plan are you considering?').inputValue()).toBe(plan.slug);
+      expect(await main.getByRole('link', { name: 'Back to pricing' }).getAttribute('href')).toBe('/pricing/');
+      expect(await main.getByRole('button', { name: plan.action }).isVisible()).toBe(true);
+    }
+
+    await page.route('**/api/waitlist', async route => {
+      expect(route.request().method()).toBe('POST');
+      const body = new URLSearchParams(route.request().postData() ?? '');
+      expect(body.get('source')).toBe('early-access');
+      expect(body.get('interest')).toBe('startup');
+      await route.fulfill({ json: { message: "You're on the early-access list." } });
+    });
+    const plan = main.getByLabel('Which plan are you considering?');
+    await plan.selectOption('startup');
+    await main.getByRole('heading', { name: 'Startup early access', level: 1 }).waitFor();
+    await main.getByLabel('Work email').fill('reader@example.com');
+    await main.getByRole('button', { name: 'Request Startup access' }).click();
+    await expect.poll(() => main.getByRole('status').innerText()).toBe("You're on the early-access list.");
+    expect(await plan.inputValue()).toBe('startup');
   } finally {
     await page.close();
   }

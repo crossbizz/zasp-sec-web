@@ -1,205 +1,244 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-
-const plans = [
-  {
-    name: 'Free',
-    price: '$0',
-    description: 'Check your AI tooling on one machine.',
-    action: 'Join the free waitlist',
-    href: '/early-access/?plan=free',
-    primary: false,
-  },
-  {
-    name: 'Startup',
-    price: '$5,000',
-    period: '/year',
-    description: 'Keep watch across five connected sources.',
-    action: 'Ask about Startup',
-    href: '/early-access/?plan=startup',
-    primary: true,
-  },
-  {
-    name: 'Enterprise',
-    price: '$20,000',
-    period: '/year',
-    startingPrice: true,
-    description: 'Cover more teams and collect evidence for audits.',
-    action: 'Talk to us about Enterprise',
-    href: '/early-access/?plan=enterprise',
-    primary: false,
-  },
-];
-
-const coverage = [
-  {
-    label: 'Best for',
-    details: [
-      'A developer checking their own AI tooling.',
-      'A team that needs a continuous view of its AI agent security posture.',
-      'A security team covering several teams or environments.',
-    ],
-  },
-  {
-    label: 'Discovery',
-    details: [
-      'Local Claude Code and Codex skill scans plus supported MCP declarations.',
-      'Continuous inventory of agents, tools, identities, and runtimes across 5 active connections.',
-      'Startup discovery across 20 active connections at the starting price.',
-    ],
-  },
-  {
-    label: 'Risk and evidence',
-    details: [
-      'Local HTML inventory and JSON scan results.',
-      'Prioritized findings, ownership, coverage gaps, supported attack paths, and a per-agent AI bill of materials in CycloneDX JSON.',
-      'Adds framework and audit views, plus generated per-agent evidence packs in JSON and Markdown.',
-    ],
-  },
-  {
-    label: 'Team scope',
-    details: [
-      'Local CLI.',
-      '1 workspace, 3 environments, and standard sign-in.',
-      '3 workspaces, 9 environments. Corporate SSO depends on a successful live sign-in test.',
-    ],
-  },
-  {
-    label: 'Refresh and history',
-    details: [
-      'Run a scan whenever you need it.',
-      'One sync per source per 24 hours, shared by scheduled and manual runs. 30 days of sync history.',
-      'Daily sync and 90 days of sync history. Faster refresh by quote.',
-    ],
-  },
-  {
-    label: 'Setup and advanced coverage',
-    details: [
-      'Documentation.',
-      'Guided setup instructions and email support.',
-      'Guided onboarding. We scope managed endpoints, hosted enforcement, scheduled testing, and dedicated deployment separately.',
-    ],
-  },
-];
+import { pricingCoverage, pricingPlans } from '../../lib/pricing';
 ---
 
 <SiteLayout title="Pricing" description="Explore Zasp's Free, Startup and Enterprise plans for AI agent security.">
-  <section class="site-hero">
+  <div class="pricing-page site-pricing-flow">
     <div class="wrap">
-      <p class="site-kicker">Pricing</p>
-      <h1>Find your Zasp plan</h1>
-      <p class="lede">Start with the tools on your own machine. For continuous coverage, pick a plan based on how many sources your team needs to connect.</p>
-      <p class="pricing-terms">Paid plans are billed annually per organization on shared SaaS.</p>
+      <section class="pricing-overview" aria-labelledby="pricing-title">
+        <div class="pricing-intro">
+          <h1 id="pricing-title">AI agent security pricing</h1>
+          <p class="pricing-lede">Scan your coding tools for free. Connect your team's sources when you need continuous coverage.</p>
+          <p class="pricing-billing">Paid plans are billed annually per organization on shared SaaS.</p>
+        </div>
+
+        <fieldset class="plan-picker">
+          <legend class="sr-only">Plans</legend>
+          {pricingPlans.map(plan => (
+            <label class="plan-option">
+              <input
+                class="sr-only"
+                type="radio"
+                name="pricing-plan"
+                value={plan.slug}
+                checked={plan.slug === 'startup'}
+                aria-controls={`plan-${plan.slug}`}
+              />
+              <span>{plan.name}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div class="pricing-grid" style={`--coverage-rows: ${pricingCoverage.length}; --plan-rows: ${pricingCoverage.length + 2};`}>
+          {pricingPlans.map(plan => (
+            <article
+              class:list={['pricing-plan', { 'pricing-plan-startup': plan.slug === 'startup' }]}
+              id={`plan-${plan.slug}`}
+              data-plan={plan.slug}
+              aria-labelledby={`plan-${plan.slug}-title`}
+            >
+              <header class="plan-heading">
+                <h2 id={`plan-${plan.slug}-title`}>{plan.name}</h2>
+                <p class="plan-price">
+                  <span class="plan-price-prefix">{plan.startingPrice && 'From'}</span>
+                  <span class="plan-price-line"><strong>{plan.price}</strong>{plan.period && <span>{plan.period}</span>}</span>
+                </p>
+                <p class="plan-fit">{plan.bestFor}</p>
+              </header>
+              <div class="plan-next">
+                <a class:list={['btn', 'plan-action', { 'btn-ghost': plan.slug !== 'startup' }]} href={`/early-access/?plan=${plan.slug}`}>
+                  {plan.action}
+                </a>
+              </div>
+              <dl class="plan-details">
+                {pricingCoverage.map(({ key, label }) => (
+                  <div class="plan-detail">
+                    <dt>{label}</dt>
+                    <dd>{plan.coverage[key]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="pricing-help" aria-labelledby="pricing-help-title">
+        <div>
+          <h2 id="pricing-help-title">Want to talk through your setup?</h2>
+          <p>Bring one workflow to a 20-minute exposure review. We'll work out what to check first.</p>
+        </div>
+        <a class="btn btn-ghost btn-md" href="/#exposure-review">Request an exposure review</a>
+      </section>
     </div>
-  </section>
-  <section class="site-section" aria-label="Plans">
-    <div class="wrap">
-      <div class="site-grid pricing-plans">
-        {plans.map(plan => (
-          <article class:list={['site-card', 'site-plan', { 'site-plan-primary': plan.primary }]}>
-            <h2>{plan.name}</h2>
-            <div class="site-price">
-              {plan.startingPrice && <span class="price-term">From{' '}</span>}
-              <span class="price-amount">{plan.price}{plan.period && <span class="price-term">{plan.period}</span>}</span>
-            </div>
-            <p>{plan.description}</p>
-            <a class:list={['btn', 'btn-sm', { 'btn-ghost': !plan.primary }]} href={plan.href}>{plan.action}</a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-  <section class="site-section" aria-labelledby="compare-plans">
-    <div class="wrap">
-      <h2 id="compare-plans">Compare plans</h2>
-      <p class="comparison-hint">Scroll across to see all three plans.</p>
-      <div class="pricing-comparison" role="region" aria-label="Plan limits" tabindex="0">
-        <table aria-labelledby="compare-plans">
-          <thead>
-            <tr>
-              <th scope="col">Coverage</th>
-              {plans.map(plan => <th scope="col">{plan.name}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {coverage.map(row => (
-              <tr>
-                <th scope="row">{row.label}</th>
-                {row.details.map(detail => <td>{detail}</td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+  </div>
 </SiteLayout>
 
 <style>
-  .pricing-terms {
-    margin-top: 0.75rem;
-    font-size: 0.95rem;
+  .pricing-page {
+    --plan-inset: clamp(1rem, 2.4vw, 1.85rem);
+    padding-block: clamp(2.25rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5.5rem);
   }
 
-  .site-price { font-size: clamp(2rem, 3.5vw, 3rem); }
-  .price-amount { white-space: nowrap; }
-  .price-term {
-    color: var(--ink);
-    font: 500 0.95rem var(--b);
-    letter-spacing: normal;
+  .pricing-intro { margin-bottom: clamp(1.4rem, 3.3vw, 2.6rem); }
+  .pricing-intro h1 {
+    color: var(--zasp-navy);
+    font-size: clamp(2.1rem, 1.25rem + 3vw, 3.75rem);
+    letter-spacing: -0.055em;
+    line-height: 1.1;
   }
 
-  .comparison-hint { display: none; }
-  .pricing-comparison {
-    margin-top: 1.25rem;
-    overflow-x: auto;
-    border: 1px solid var(--line);
+  .pricing-lede {
+    max-width: 57ch;
+    margin-top: 0.8rem;
+    font-size: clamp(1rem, 0.9rem + 0.45vw, 1.2rem);
+  }
+
+  .pricing-billing {
+    margin-top: 0.65rem;
+    color: var(--zasp-slate);
+    font-size: 0.9rem;
+  }
+
+  .plan-picker { display: none; }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  }
+
+  .pricing-plan {
+    min-width: 0;
+    display: grid;
+    grid-row: span var(--plan-rows);
+    grid-template-rows: subgrid;
+    border: 1px solid var(--zasp-line);
+    border-radius: 18px;
+    background: #fff;
+    overflow: clip;
+  }
+
+  .pricing-plan-startup {
+    border-color: var(--zasp-blue-300);
+    background: linear-gradient(var(--zasp-blue-50), #fff 26rem);
+    box-shadow: inset 0 3px var(--zasp-blue), 0 18px 44px -34px rgb(2 84 236 / 40%);
+  }
+
+  .plan-heading { padding: var(--plan-inset) var(--plan-inset) 1rem; }
+  .plan-heading h2 { color: var(--zasp-navy); font-size: 1.22rem; }
+
+  .plan-price {
+    display: grid;
+    margin-block: 0.55rem 0.8rem;
+    line-height: 1.2;
+  }
+
+  .plan-price-prefix { min-height: 1.2em; font-size: 0.85rem; color: var(--zasp-slate); }
+  .plan-price-line { display: flex; align-items: baseline; gap: 0.2rem; white-space: nowrap; }
+  .plan-price-line strong {
+    color: var(--zasp-navy);
+    font: 600 clamp(1.95rem, 1.15rem + 2vw, 2.95rem)/1.12 var(--h);
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+  }
+  .plan-price-line span { color: var(--zasp-slate); font-size: 0.92rem; }
+
+  .plan-fit { color: var(--zasp-slate); font-size: 0.97rem; line-height: 1.5; }
+  .plan-next { padding: 0 var(--plan-inset) var(--plan-inset); }
+  .plan-action {
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    padding: 0.65rem 0.55rem;
+    text-align: center;
+    white-space: normal;
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+
+  .plan-details {
+    display: grid;
+    grid-row: span var(--coverage-rows);
+    grid-template-rows: subgrid;
+    padding: 0 var(--plan-inset);
+  }
+
+  .plan-detail {
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--zasp-line);
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .plan-detail:last-child { padding-bottom: var(--plan-inset); }
+  .plan-detail dt { color: var(--zasp-navy); font-weight: 700; }
+  .plan-detail dd { margin: 0.2rem 0 0; }
+
+  .pricing-help {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3.3rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--zasp-blue-50);
+    border: 1px solid var(--zasp-line);
     border-radius: 16px;
   }
 
-  .pricing-comparison:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 3px;
+  .pricing-help h2 { color: var(--zasp-navy); font-size: clamp(1.15rem, 1rem + 0.65vw, 1.55rem); }
+  .pricing-help p { margin-top: 0.25rem; }
+  .pricing-help .btn { min-height: 44px; font-size: 0.89rem; }
+
+  @media (max-width: 767px) {
+    .pricing-grid { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+    .pricing-plan, .plan-details { grid-row: auto; grid-template-rows: none; }
+    .plan-details { display: block; }
+    .plan-price-prefix:empty { display: none; }
+    .pricing-help { flex-direction: column; align-items: flex-start; }
+
+    @supports selector(:has(*)) {
+      .plan-picker {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3px;
+        min-width: 0;
+        margin: 0 0 0.85rem;
+        border: 1px solid var(--zasp-line);
+        border-radius: 12px;
+        background: var(--zasp-mist);
+        padding: 4px;
+      }
+
+      .plan-option { position: relative; cursor: pointer; }
+      .plan-option span {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: 0.35rem 0.1rem;
+        border-radius: 8px;
+        color: var(--zasp-slate);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .plan-option input:checked + span {
+        color: var(--zasp-blue-700);
+        background: #fff;
+        box-shadow: 0 0 0 1px var(--zasp-blue-300);
+      }
+
+      .plan-option input:focus-visible + span { outline: 2px solid var(--zasp-blue); }
+
+      .pricing-overview:has(input[value="free"]:checked) .pricing-plan:not([data-plan="free"]),
+      .pricing-overview:has(input[value="startup"]:checked) .pricing-plan:not([data-plan="startup"]),
+      .pricing-overview:has(input[value="enterprise"]:checked) .pricing-plan:not([data-plan="enterprise"]) { display: none; }
+    }
   }
 
-  .pricing-comparison table {
-    width: 100%;
-    min-width: 46rem;
-    border-collapse: separate;
-    border-spacing: 0;
-    table-layout: fixed;
-    font-size: 0.95rem;
-  }
-
-  .pricing-comparison :is(th, td) {
-    padding: 0.875rem clamp(0.875rem, 2vw, 1.25rem);
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .pricing-comparison tbody tr:last-child > * { border-bottom: 0; }
-
-  .pricing-comparison th {
-    color: var(--ink-d);
-    font-weight: 600;
-  }
-
-  .pricing-comparison thead th { background: var(--blue-soft); }
-  .pricing-comparison tbody th { background: var(--zasp-mist); }
-
-  .pricing-comparison tr > :first-child {
-    position: sticky;
-    inset-inline-start: 0;
-    width: clamp(7.5rem, 15vw, 11rem);
-    border-inline-end: 1px solid var(--line);
-  }
-
-  @media (max-width: 49.125rem) {
-    .comparison-hint { display: block; }
-  }
-
-  @media (max-width: 760px) {
-    .pricing-plans { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 24rem) {
+    .pricing-help .btn { padding-inline: 0.9rem; }
   }
 </style>
