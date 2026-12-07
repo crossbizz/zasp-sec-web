@@ -8,13 +8,16 @@ import { exposureReviewSources } from '../lib/exposure-review';
   title="Zasp | Find security risks in your AI agents"
   description="Zasp is AI security posture management for AI agents. Find agents in connected sources, review shared coding skills, and apply policy to supported live routes."
 >
-<section class="a-hero">
+<section class="a-hero site-hero-wash">
   <div class="wrap">
-    <p class="site-kicker">AI security posture management <span>(AI-SPM)</span> for AI agents</p>
-    <h1 data-homepage-headline>Find the security risks in the <span class="hl">AI agents</span> your teams build and use.</h1>
     <div class="a-row">
       <div>
-        <p class="lede">Review shared skills before your team uses them in Claude Code or Codex. Check whether an agent needs approval before it changes a customer's address.</p>
+        <h1 data-homepage-headline>Find security risks in your <span class="hl">AI agents</span>.</h1>
+        <p class="hero-category">
+          <strong>AI SPM</strong>
+          <span>AI security posture management</span>
+        </p>
+        <p class="lede">Find agents in connected sources, review shared coding skills before rollout, and apply policy to supported tool calls.</p>
         <div class="a-acts">
           <a class="btn" href="#exposure-review"><span data-homepage-cta>Request an exposure review</span><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
           <a class="link" href="#use-cases">Explore use cases <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
@@ -25,23 +28,24 @@ import { exposureReviewSources } from '../lib/exposure-review';
           <li><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg>A second person approves supervised changes</li>
         </ul>
       </div>
-      <section class="a-start" id="use-cases" aria-labelledby="start-h">
-        <h2 id="start-h">Where do you want to start?</h2>
-        <div class="site-grid">
-          <a class="site-card" href={exposureReviewSources['coding-agent-skills']} aria-labelledby="start-skills-h">
-            <h3 id="start-skills-h">Coding-agent skills <span aria-hidden="true">→</span></h3>
-            <p>Review shared skills and MCP add-ons in a Claude Code or Codex project before rolling them out to your team.</p>
-            <small>See how a sample scan flags an unpinned dependency in a ticket helper.</small>
-          </a>
-          <a class="site-card" href={exposureReviewSources['runtime-protection']} aria-labelledby="start-runtime-h">
-            <h3 id="start-runtime-h">Runtime protection <span aria-hidden="true">→</span></h3>
-            <p>Apply policy to agent tool calls on supported routes and see how each call was handled.</p>
-            <small>In a simulated support call, a delivery lookup goes through and an address change waits for an identity check.</small>
-          </a>
-        </div>
-      </section>
       <img class="a-art" src="/assets/img/w/hero-pipeline.webp" width="1200" height="881" alt="Illustration: a blue pipeline runs from a laptop with code, through a cloud, to a small AI agent wearing an ID badge, while a hand inspects one joint with a magnifying glass">
     </div>
+
+    <section class="a-start" id="use-cases" aria-labelledby="start-h">
+      <h2 id="start-h">Where do you want to start?</h2>
+      <div class="site-grid">
+        <a class="site-card" href={exposureReviewSources['coding-agent-skills']} aria-labelledby="start-skills-h">
+          <h3 id="start-skills-h">Coding-agent skills <span aria-hidden="true">→</span></h3>
+          <p>Review shared skills and MCP add-ons in a Claude Code or Codex project before rolling them out to your team.</p>
+          <small>See how a sample scan flags an unpinned dependency in a ticket helper.</small>
+        </a>
+        <a class="site-card" href={exposureReviewSources['runtime-protection']} aria-labelledby="start-runtime-h">
+          <h3 id="start-runtime-h">Runtime protection <span aria-hidden="true">→</span></h3>
+          <p>Apply policy to agent tool calls on supported routes and see how each call was handled.</p>
+          <small>In a simulated support call, a delivery lookup goes through and an address change waits for an identity check.</small>
+        </a>
+      </div>
+    </section>
 
     <nav class="a-strip" aria-label="Where Zasp looks">
       <span class="tube-h" aria-hidden="true"></span>
@@ -549,27 +553,71 @@ GET /users?name=[injection attempt]
 </SiteLayout>
 
 <style>
-  .a-hero .site-kicker span { white-space: nowrap; }
-  .a-start { grid-column: 1 / -1; margin-top: 12px; }
+  .a-hero {
+    padding-top: clamp(2rem, 4.25vw, 4rem);
+    overflow: hidden;
+  }
+
+  .a-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 3rem);
+  }
+
+  .a-hero h1 {
+    max-width: 16ch;
+    color: var(--zasp-navy);
+    font-size: clamp(2.3rem, 1.4rem + 2.75vw, 3.8rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+
+  .hero-category {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.05rem;
+    color: var(--zasp-slate);
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .hero-category strong {
+    flex: none;
+    padding: 0.28rem 0.62rem;
+    border: 1px solid var(--zasp-blue-100);
+    border-radius: 0.45rem;
+    background: var(--zasp-blue-50);
+    color: var(--zasp-blue-700);
+    white-space: nowrap;
+  }
+
+  .a-hero .lede { max-width: 47ch; margin-top: 0.9rem; font-size: clamp(1rem, 0.95rem + 0.25vw, 1.14rem); }
+  .a-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 1.45rem; }
+  .a-acts .btn { min-height: 48px; height: auto; padding-block: 0.55rem; text-align: center; white-space: normal; }
+  .a-promise { display: grid; gap: 0.46rem; margin-top: 1.45rem; font-size: 0.94rem; }
+  .a-promise li { display: flex; align-items: center; gap: 0.55rem; }
+  .a-promise .i { width: 18px; height: 18px; color: var(--blue); stroke-width: 2.2; }
+  .a-art { justify-self: end; width: 100%; max-width: 34rem; }
+
+  .a-start { margin-top: clamp(2.25rem, 4vw, 3.75rem); }
   .a-start h2 { margin-bottom: 16px; }
   .a-start .site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .a-start .site-card h3 { color: var(--blue); }
   .a-start .site-card small { margin-top: auto; color: var(--muted); }
   #demo { scroll-margin-top: 84px; }
 
-  @media (min-width: 961px) {
-    .a-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-    .a-art { grid-area: 1 / 2; }
-  }
-
-  @media (min-width: 1160px) {
-    .a-hero h1 { max-width: 19em; }
-    .a-art { max-width: 520px; transform: translateY(40px); }
+  @media (max-width: 820px) {
+    .a-row { grid-template-columns: minmax(0, 1fr); }
+    .a-art { justify-self: center; max-width: 27rem; }
   }
 
   @media (max-width: 520px) {
-    .a-hero { padding-top: 40px; }
-    .a-acts .btn { min-height: 48px; height: auto; padding: 8px 16px; white-space: normal; }
+    .a-hero h1 { max-width: 17ch; }
+    .a-acts .btn { padding-inline: 16px; }
+    .a-acts .link { min-height: 44px; }
     .a-start .site-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

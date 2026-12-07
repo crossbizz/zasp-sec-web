@@ -211,11 +211,12 @@ html.js .rv.in { opacity: 1; transform: none; }
 .eyebrow { font-family: var(--b); font-weight: 500; font-size: 16px; color: var(--blue); text-transform: uppercase; margin-bottom: 12px; }
 
 /* nav */
-.w-nav { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid transparent; transition: border-color .2s; }
-.w-nav.scrolled { border-bottom-color: var(--line); }
+.w-nav { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid var(--line); }
 .w-nav-in { height: 64px; display: flex; align-items: center; gap: 44px; }
 .w-brand { display: flex; color: var(--blue); }
-.w-brand .logo { height: 26px; width: auto; }
+.w-brand .logo { height: 32px; width: auto; }
+.w-brand .logo-shield-lines { stroke-width: 4.5; }
+.w-brand .logo-shield-lines path { stroke-width: 5; }
 .w-links { display: flex; gap: 32px; }
 .w-links a { color: var(--ink); text-decoration: none; font-size: 15px; }
 .w-links a:hover { color: var(--blue); }
@@ -539,7 +540,6 @@ html.js .rv.in { opacity: 1; transform: none; }
 @media (max-width: 560px) {
   .w-nav-in { gap: 16px; }
   .w-right { gap: 14px; }
-  .w-brand .logo { height: 22px; }
   .email input { flex: 1 1 100%; width: 100%; }
   .cmd { font-size: 14px; padding-left: 16px; }
   .cmd .cp span { display: none; }
@@ -560,18 +560,6 @@ html.js .rv.in { opacity: 1; transform: none; }
 /* nav: quieter sign in */
 .a-nav .w-signin { text-decoration: none; color: var(--ink); font-size: 15px; }
 .a-nav .w-signin:hover { color: var(--blue); }
-
-/* hero: full-width headline, then copy beside the illustration, then the pipe */
-.a-hero { padding: 64px 0 0; overflow: hidden; }
-.a-hero h1 { font-size: clamp(2.3rem, 1.3rem + 2.8vw, 3.65rem); line-height: 1.18; max-width: 13.5em; }
-.a-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: end; }
-.a-hero .lede { font-size: 18.5px; margin-top: 28px; max-width: 30em; }
-.a-acts { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 28px; }
-.a-promise { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15.5px; color: var(--ink); }
-.a-promise li { display: flex; gap: 10px; align-items: center; }
-.a-promise .i { width: 18px; height: 18px; color: var(--blue); stroke-width: 2.2; }
-.a-art { justify-self: end; width: 100%; max-width: 640px; margin-top: -132px; margin-bottom: -12px; }
-@media (max-width: 960px) { .a-row { grid-template-columns: minmax(0, 1fr); gap: 24px; } .a-art { margin: 0 auto; max-width: 480px; } }
 
 /* the stage strip under the hero: one tube, five stops, linked to the sections below */
 .a-strip { position: relative; margin-top: 40px; padding: 28px 0 64px; }
