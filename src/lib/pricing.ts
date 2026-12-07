@@ -1,3 +1,11 @@
+export const pricingCoverage = [
+  { key: 'discovery', label: 'Discovery' },
+  { key: 'evidence', label: 'Risk and evidence' },
+  { key: 'team', label: 'Team scope' },
+  { key: 'sync', label: 'Refresh and history' },
+  { key: 'setup', label: 'Setup and advanced coverage' },
+] as const;
+
 export const pricingPlans = [
   {
     slug: 'free',
@@ -6,7 +14,14 @@ export const pricingPlans = [
     period: '',
     startingPrice: false,
     description: 'Scan Claude Code and Codex skills on one machine.',
-    features: ['Local CLI', 'Supported MCP declarations', 'HTML and JSON scan results'],
+    bestFor: 'For developers checking their own AI tooling.',
+    coverage: {
+      discovery: 'Scan Claude Code and Codex skills and supported MCP declarations on one machine.',
+      evidence: 'Local HTML inventory and JSON scan results.',
+      team: 'Local CLI.',
+      sync: 'Run a scan whenever you need it.',
+      setup: 'Documentation.',
+    },
     action: 'Join the free waitlist',
   },
   {
@@ -16,7 +31,14 @@ export const pricingPlans = [
     period: '/year',
     startingPrice: false,
     description: 'Keep a current inventory of agents, tools, and runtimes across your team.',
-    features: ['5 active connections', '1 workspace, 3 environments', '30 days of sync history'],
+    bestFor: 'For teams that need continuous AI agent security coverage.',
+    coverage: {
+      discovery: 'Continuous inventory of agents, tools, identities, and runtimes across 5 active connections.',
+      evidence: 'Prioritized findings, ownership, coverage gaps, supported attack paths, and a per-agent AI bill of materials in CycloneDX JSON.',
+      team: '1 workspace, 3 environments, and standard sign-in.',
+      sync: 'One sync per source per 24 hours, shared by scheduled and manual runs. 30 days of sync history.',
+      setup: 'Guided setup instructions and email support.',
+    },
     action: 'Request Startup access',
   },
   {
@@ -26,7 +48,14 @@ export const pricingPlans = [
     period: '/year',
     startingPrice: true,
     description: 'Cover more teams and collect evidence for audits.',
-    features: ['20 active connections', '3 workspaces, 9 environments', '90 days of sync history'],
+    bestFor: 'For security teams covering several teams or environments.',
+    coverage: {
+      discovery: 'Startup discovery across 20 active connections at the starting price.',
+      evidence: 'Adds framework and audit views, plus generated per-agent evidence packs in JSON and Markdown.',
+      team: '3 workspaces, 9 environments. Corporate SSO depends on a successful live sign-in test.',
+      sync: 'Daily sync and 90 days of sync history. Faster refresh by quote.',
+      setup: 'Guided onboarding. We scope managed endpoints, hosted enforcement, scheduled testing, and dedicated deployment separately.',
+    },
     action: 'Request Enterprise access',
   },
 ] as const;
