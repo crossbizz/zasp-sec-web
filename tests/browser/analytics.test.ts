@@ -6,6 +6,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 
 const website = 'https://www.zasp.dev';
 const analytics = 'https://us.i.posthog.com';
+const proxyPath = '/edge/events';
 const flag = 'zasp-homepage-copy';
 const baseline = 'Find security risks in your AI agents.';
 const mime: Record<string, string> = {
@@ -51,11 +52,12 @@ async function openPage(variant: string, payload?: unknown) {
   const flagRequests: Record<string, unknown>[] = [];
   const postHogRequests: string[] = [];
   const configRequests: string[] = [];
-  await page.route('**/*', async route => {
+  await page.context().route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin === analytics || url.hostname === 'us-assets.i.posthog.com') {
+    if (url.origin === website && url.pathname.startsWith(proxyPath + '/')) {
       postHogRequests.push(url.pathname);
-      if (url.pathname.startsWith('/flags/')) {
+      const endpoint = url.pathname.slice(proxyPath.length);
+      if (endpoint.startsWith('/flags/')) {
         flagRequests.push(requestData(route.request()));
         return route.fulfill({
           json: {
@@ -64,7 +66,7 @@ async function openPage(variant: string, payload?: unknown) {
           },
         });
       }
-      if (url.pathname.startsWith('/array/')) return route.fulfill({ json: { hasFeatureFlags: true } });
+      if (endpoint.startsWith('/array/')) return route.fulfill({ json: { hasFeatureFlags: true } });
       if (route.request().method() === 'POST') {
         const data = requestData(route.request());
         events.push(...(Array.isArray(data.batch) ? data.batch : [data]));
@@ -154,6 +156,38 @@ test('the homepage applies a valid copy variant for a visitor who accepted analy
     expect(flagRequests).toEqual([expect.objectContaining({ distinct_id: expect.any(String), flag_keys: [flag] })]);
     expect(flagRequests[0].distinct_id).not.toBe('$posthog_cookieless');
     expect(events.filter(event => event.event === '$feature_flag_called')).toHaveLength(1);
+  } finally {
+    await page.close();
+  }
+});
+
+test('an accepted visit captures page exits and Web Vitals without URL or element data', async () => {
+  const { page, events } = await openPage('control');
+  try {
+    await page.goto(`${website}/pricing/?q=private-value#private-fragment`);
+    await page.getByRole('button', { name: 'Accept analytics cookies' }).click();
+    await expect.poll(() => events.find(event => event.event === '$pageview'), { timeout: 6_000 }).toBeDefined();
+
+    const pageview = events.find(event => event.event === '$pageview');
+    expect(pageview?.properties.$lib_custom_api_host).toBe(`${website}${proxyPath}`);
+    await expect.poll(() => events.find(event => event.event === '$web_vitals'), { timeout: 8_000 }).toBeDefined();
+    // Drive the SDK's unload handler while keeping the test page attached to the route interceptor.
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+    await expect.poll(() => events.find(event => event.event === '$pageleave'), { timeout: 6_000 }).toBeDefined();
+
+    const pageleave = events.find(event => event.event === '$pageleave');
+    expect(pageleave?.properties).toMatchObject({
+      $current_url: `${website}/pricing/`,
+      $prev_pageview_id: pageview?.properties.$pageview_id,
+      $prev_pageview_duration: expect.any(Number),
+    });
+    const vitals = events.find(event => event.event === '$web_vitals');
+    expect(vitals?.properties).toMatchObject({
+      $current_url: `${website}/pricing/`,
+      $web_vitals_FCP_value: expect.any(Number),
+      $web_vitals_FCP_event: expect.objectContaining({ $current_url: `${website}/pricing/` }),
+    });
+    expect(JSON.stringify([pageleave, vitals])).not.toMatch(/private-value|private-fragment|"attribution"|"entries"/);
   } finally {
     await page.close();
   }
