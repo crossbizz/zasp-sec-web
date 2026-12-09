@@ -37,6 +37,24 @@ const footerGroups = [
         </div>
       ))}
     </div>
-    <div class="base"><span>© {new Date().getUTCFullYear()} Zasp</span><span>zasp.dev</span></div>
+    <div class="base">
+      <span>© {new Date().getUTCFullYear()} Zasp</span>
+      <button class="cookie-settings" type="button" data-analytics-settings hidden>Cookie settings</button>
+      <span>zasp.dev</span>
+    </div>
   </div>
 </footer>
+
+<style>
+  .cookie-settings {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cookie-settings:hover { color: var(--blue); }
+</style>

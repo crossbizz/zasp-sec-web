@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import '../styles/classic.css';
 import '../styles/site.css';
 
@@ -39,6 +40,7 @@ const socialImage = new URL('/assets/img/w/hero-pipeline.webp', Astro.site);
     <SiteHeader />
     <main id="main" tabindex="-1"><slot /></main>
     <SiteFooter />
+    <AnalyticsConsent />
     <script>
       import '../scripts/site';
       import '../scripts/forms';

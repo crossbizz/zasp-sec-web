@@ -70,7 +70,7 @@ Set `POSTHOG_API_KEY` in the GitHub `production` environment to the public proje
 
 For a direct Pages deployment, run `node scripts/configure-posthog-deploy.mjs /path/to/dist` from the repository root before uploading the checked build. The script reads the ignored `.env` file or the process environment and writes the public analytics configuration into the build directory.
 
-PostHog runs on `www.zasp.dev` when the deployment has an analytics configuration. Enable cookieless tracking in PostHog under **Settings → Project → Web analytics**. The site uses cookieless tracking with autocapture, person profiles, and session replay disabled. Form events carry the source and selected workflow or plan. Work email stays in the request to Zasp.
+When the deployment has an analytics configuration, visitors to `www.zasp.dev` can accept or decline analytics cookies and change their choice in the footer. PostHog starts after acceptance, stores its analytics cookie on `www.zasp.dev`, and estimates country from the visitor's IP address. Country reporting in Web Analytics uses PostHog's Country property (`$geoip_country_code`). Autocapture, person profiles, and session replay are disabled. Form events carry the source and selected workflow or plan. Work email stays in the request to Zasp.
 
 ### Homepage copy experiments
 
@@ -80,4 +80,4 @@ Use the multivariate flag `zasp-homepage-copy` with `control` as the baseline. F
 {"headline":"See what your AI agents can access before they act."}
 ```
 
-Use Properties bucketing for the flag. The built-in flag exposure event counts a variant after the page applies it. Use `exposure_review_submitted` for completed review requests, `homepage_review_clicked` for hero CTA clicks, and `early_access_submitted` for waitlist signups. Cookieless IDs rotate daily, so measure conversion within the same day.
+Use Properties bucketing for the flag. The built-in flag exposure event counts a variant after the page applies it. Use `exposure_review_submitted` for completed review requests, `homepage_review_clicked` for hero CTA clicks, and `early_access_submitted` for waitlist signups. These events cover visitors who accept analytics cookies.
