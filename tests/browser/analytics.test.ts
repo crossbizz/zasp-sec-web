@@ -49,10 +49,12 @@ async function openPage(variant: string, payload?: unknown) {
   });
   const events: { event: string; properties: Record<string, unknown> }[] = [];
   const flagRequests: Record<string, unknown>[] = [];
+  const postHogRequests: string[] = [];
   const configRequests: string[] = [];
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === analytics || url.hostname === 'us-assets.i.posthog.com') {
+      postHogRequests.push(url.pathname);
       if (url.pathname.startsWith('/flags/')) {
         flagRequests.push(requestData(route.request()));
         return route.fulfill({
@@ -84,15 +86,60 @@ async function openPage(variant: string, payload?: unknown) {
       ? route.fulfill({ body, contentType: mime[extname(pathname)] ?? 'application/octet-stream' })
       : route.fulfill({ status: 404 });
   });
-  return { page, configRequests, flagRequests, events };
+  return { page, configRequests, flagRequests, postHogRequests, events };
 }
 
-test('the homepage applies a valid cookieless copy variant and records one exposure', async () => {
+test('the site honors consent before tracking and when cookie settings change', async () => {
+  const { page, postHogRequests, events } = await openPage('control');
+  try {
+    await page.goto(website);
+    const preferences = page.getByRole('region', { name: 'Analytics cookies' });
+    await preferences.waitFor({ timeout: 3_000 });
+    expect(await page.context().cookies()).toEqual([]);
+    expect(postHogRequests).toEqual([]);
+    await preferences.getByRole('button', { name: 'Decline analytics cookies' }).click();
+    await preferences.waitFor({ state: 'hidden' });
+
+    await page.goto(`${website}/early-access/?plan=startup`);
+    const access = page.locator('main form');
+    await access.getByLabel('Work email').fill('signup@example.com');
+    await access.getByRole('button', { name: 'Request Startup access' }).click();
+    await access.getByText('Received.').waitFor();
+    expect(await preferences.isVisible()).toBe(false);
+    expect(postHogRequests).toEqual([]);
+
+    const settings = page.getByRole('button', { name: 'Cookie settings' });
+    await settings.click();
+    await preferences.getByRole('button', { name: 'Accept analytics cookies' }).click();
+    await expect.poll(() => events.filter(event => event.event === '$pageview').length, { timeout: 6_000 }).toBe(1);
+    const pageview = events.find(event => event.event === '$pageview');
+    expect(pageview?.properties).toMatchObject({ $current_url: `${website}/early-access/`, $geoip_disable: false });
+    expect(pageview?.properties.distinct_id).not.toBe('$posthog_cookieless');
+    expect((await page.context().cookies()).filter(cookie => cookie.name.startsWith('ph_'))).toEqual([
+      expect.objectContaining({ domain: 'www.zasp.dev', secure: true }),
+    ]);
+    expect(events.some(event => event.event === 'early_access_submitted')).toBe(false);
+
+    await settings.click();
+    await preferences.getByRole('button', { name: 'Decline analytics cookies' }).click();
+    await expect.poll(async () => (await page.context().cookies()).filter(cookie => cookie.name.startsWith('ph_'))).toEqual([]);
+    const captured = events.length;
+    await page.reload();
+    await page.getByRole('button', { name: 'Cookie settings' }).waitFor();
+    expect(await preferences.isVisible()).toBe(false);
+    expect(events).toHaveLength(captured);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the homepage applies a valid copy variant for a visitor who accepted analytics', async () => {
   const { page, configRequests, flagRequests, events } = await openPage('skills-first', {
     headline: 'Review the skills your agents use.',
     cta: 'Review one workflow',
   });
   try {
+    await page.addInitScript(() => localStorage.setItem('zasp-website-analytics-choice', 'accepted'));
     await page.goto(website);
     await page.getByRole('heading', { level: 1, name: 'Review the skills your agents use.' }).waitFor({ timeout: 4_000 });
     const main = page.getByRole('main');
@@ -104,10 +151,9 @@ test('the homepage applies a valid cookieless copy variant and records one expos
     await link.click();
     await expect.poll(() => events.some(event => event.event === 'homepage_review_clicked'), { timeout: 6_000 }).toBe(true);
     expect(configRequests).toEqual([website]);
-    expect(flagRequests).toEqual([expect.objectContaining({ distinct_id: '$posthog_cookieless', flag_keys: [flag] })]);
+    expect(flagRequests).toEqual([expect.objectContaining({ distinct_id: expect.any(String), flag_keys: [flag] })]);
+    expect(flagRequests[0].distinct_id).not.toBe('$posthog_cookieless');
     expect(events.filter(event => event.event === '$feature_flag_called')).toHaveLength(1);
-    expect(await page.context().cookies()).toEqual([]);
-    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   } finally {
     await page.close();
   }
@@ -116,6 +162,7 @@ test('the homepage applies a valid cookieless copy variant and records one expos
 test('invalid copy stays in the static control without an exposure event', async () => {
   const { page, flagRequests, events } = await openPage('invalid', { cta: '<strong>Injected copy</strong>' });
   try {
+    await page.addInitScript(() => localStorage.setItem('zasp-website-analytics-choice', 'accepted'));
     await page.goto(website);
     await expect.poll(() => flagRequests.length).toBe(1);
     await page.getByRole('heading', { level: 1, name: baseline }).waitFor();
@@ -130,6 +177,7 @@ test('successful forms send only the approved classifications', async () => {
   const { page, flagRequests, events } = await openPage('control');
   try {
     await page.goto(`${website}/solutions/use-cases/runtime-protection/?utm_campaign=private-campaign`);
+    await page.getByRole('button', { name: 'Accept analytics cookies' }).click();
     const review = page.locator('#exposure-review form');
     const email = review.getByLabel('Work email');
     await email.fill('failed@example.com');
@@ -142,6 +190,7 @@ test('successful forms send only the approved classifications', async () => {
     const submitted = events.find(event => event.event === 'exposure_review_submitted');
     expect(submitted?.properties).toMatchObject({ source: 'runtime-protection', use_case: 'runtime-protection' });
     expect(JSON.stringify(events)).not.toMatch(/reviewer@example\.com|failed@example\.com|private-campaign/);
+    expect(JSON.stringify(await page.context().cookies())).not.toContain('private-campaign');
 
     await page.goto(`${website}/early-access/?plan=startup`);
     const access = page.locator('main form');
@@ -163,6 +212,7 @@ test('localhost does not fetch runtime analytics config', async () => {
   try {
     await page.goto('http://localhost/');
     expect(configRequests).toEqual([]);
+    expect(await page.getByRole('region', { name: 'Analytics cookies' }).isVisible()).toBe(false);
   } finally {
     await page.close();
   }

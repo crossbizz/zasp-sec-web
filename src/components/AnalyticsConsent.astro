@@ -1,0 +1,42 @@
+<section class="analytics-consent" aria-labelledby="analytics-consent-title" data-analytics-consent hidden>
+  <h2 id="analytics-consent-title" tabindex="-1">Analytics cookies</h2>
+  <p>We use PostHog cookies to understand how people use Zasp and estimate their country from their IP address. You can change your choice in Cookie settings.</p>
+  <div class="analytics-consent-actions">
+    <button class="btn btn-md btn-ghost" type="button" data-analytics-choice="declined">Decline analytics cookies</button>
+    <button class="btn btn-md btn-ghost" type="button" data-analytics-choice="accepted">Accept analytics cookies</button>
+  </div>
+</section>
+
+<style>
+  .analytics-consent {
+    position: fixed;
+    inset-inline-end: 24px;
+    inset-block-end: max(24px, env(safe-area-inset-bottom));
+    z-index: 40;
+    width: min(500px, calc(100% - 48px));
+    max-height: calc(100dvh - 48px);
+    overflow: auto;
+    padding: 22px;
+    border: 1px solid var(--line-b);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgb(37 36 47 / 12%);
+  }
+  .analytics-consent h2 {
+    margin: 0;
+    color: var(--ink-d);
+    font-size: 1.25rem;
+  }
+  .analytics-consent p { margin: 8px 0 16px; font-size: .93rem; }
+  .analytics-consent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .analytics-consent-actions .btn { flex: 1 1 auto; padding-inline: 12px; font-size: .875rem; }
+  @media (max-width: 520px) {
+    .analytics-consent {
+      inset-inline: 12px;
+      inset-block-end: max(12px, env(safe-area-inset-bottom));
+      width: auto;
+      padding: 16px;
+    }
+    .analytics-consent-actions .btn { flex-basis: 100%; }
+  }
+</style>
