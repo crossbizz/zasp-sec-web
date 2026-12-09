@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { onRequest } from "../functions/edge/events/[[path]]";
+import productionRoutes from "../public/_routes.json";
 
 const origin = "https://www.zasp.dev";
 
@@ -9,6 +10,10 @@ function proxy(path: string, options?: RequestInit) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("routes production analytics traffic to Pages Functions", () => {
+  expect(productionRoutes.include).toContain("/edge/events/*");
+});
 
 it("forwards the SDK payload and Cloudflare's client IP without site credentials", async () => {
   const body = '{"event":"$pageview"}';
