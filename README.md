@@ -70,7 +70,9 @@ Set `POSTHOG_API_KEY` in the GitHub `production` environment to the public proje
 
 For a direct Pages deployment, run `node scripts/configure-posthog-deploy.mjs /path/to/dist` from the repository root before uploading the checked build. The script reads the ignored `.env` file or the process environment and writes the public analytics configuration into the build directory.
 
-When the deployment has an analytics configuration, visitors to `www.zasp.dev` can accept or decline analytics cookies and change their choice in the footer. PostHog starts after acceptance, stores its analytics cookie on `www.zasp.dev`, and estimates country from the visitor's IP address. Country reporting in Web Analytics uses PostHog's Country property (`$geoip_country_code`). Autocapture, person profiles, and session replay are disabled. Form events carry the source and selected workflow or plan. Work email stays in the request to Zasp.
+When the deployment has an analytics configuration, visitors to `www.zasp.dev` can accept or decline analytics cookies and change their choice in the footer. PostHog starts after acceptance and stores its analytics cookie on `www.zasp.dev`. It measures page views, page exits, and Core Web Vitals. Autocapture, person profiles, and session replay are disabled. Form events carry the source and selected workflow or plan. Work email stays in the request to Zasp.
+
+With the default US ingestion host, the browser sends PostHog requests through the site's Pages Function at `/edge/events`. The function forwards Cloudflare's client IP for PostHog's Country property (`$geoip_country_code`) and keeps website cookies and authentication headers out of the upstream requests. The existing Pages deployment publishes this route. A different configured PostHog host continues to be used directly. [PostHog's Cloudflare proxy guide](https://posthog.com/docs/advanced/proxy/cloudflare)
 
 ### Homepage copy experiments
 

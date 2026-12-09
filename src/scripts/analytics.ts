@@ -5,6 +5,7 @@ const variantPattern = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const planSlugs = new Set(['free', 'startup', 'enterprise']);
 const consentKey = 'zasp-website-analytics-choice';
 const safeSessionEntryProperties = new Set(['$session_entry_host', '$session_entry_pathname', '$session_entry_referring_domain']);
+const webVitalNames = ['LCP', 'CLS', 'FCP', 'INP'] as const;
 
 type Consent = 'accepted' | 'declined';
 type AnalyticsClient = typeof import('posthog-js')['default'];
@@ -92,11 +93,16 @@ function beginCapturing(posthog: AnalyticsClient) {
 }
 
 async function startAnalytics(config: AnalyticsConfig, applyHomepageCopy: ReturnType<typeof watchHomepageCopy>) {
-  const { default: posthog } = await import('posthog-js');
+  const [{ default: posthog }, webVitals] = await Promise.all([
+    import('posthog-js'),
+    import('posthog-js/dist/web-vitals').catch(() => undefined),
+  ]);
   if (consent !== 'accepted') return;
 
+  const useProxy = config.host === 'https://us.i.posthog.com';
   posthog.init(config.projectKey, {
-    api_host: config.host,
+    api_host: useProxy ? `${location.origin}/edge/events` : config.host,
+    ...(useProxy && { ui_host: 'https://us.posthog.com' }),
     persistence: 'cookie',
     cross_subdomain_cookie: false,
     secure_cookie: true,
@@ -105,11 +111,15 @@ async function startAnalytics(config: AnalyticsConfig, applyHomepageCopy: Return
     person_profiles: 'never',
     autocapture: false,
     capture_pageview: false,
-    capture_pageleave: false,
+    capture_pageleave: true,
     capture_dead_clicks: false,
     capture_exceptions: false,
     capture_heatmaps: false,
-    capture_performance: false,
+    capture_performance: webVitals ? {
+      network_timing: false,
+      web_vitals: true,
+      web_vitals_attribution: false,
+    } : false,
     disable_session_recording: true,
     disable_surveys: true,
     disable_external_dependency_loading: true,
@@ -123,6 +133,7 @@ async function startAnalytics(config: AnalyticsConfig, applyHomepageCopy: Return
     property_denylist: ['$referrer', '$initial_referrer', '$initial_current_url', 'ph_keyword'],
     before_send: event => {
       if (!event || consent !== 'accepted') return null;
+      const pageUrl = location.origin + location.pathname;
       event.properties.$geoip_disable = false;
       for (const key of Object.keys(event.properties)) {
         if (key.startsWith('$session_entry_') && !safeSessionEntryProperties.has(key)) {
@@ -130,7 +141,16 @@ async function startAnalytics(config: AnalyticsConfig, applyHomepageCopy: Return
         }
       }
       if (typeof event.properties.$current_url === 'string') {
-        event.properties.$current_url = location.origin + location.pathname;
+        event.properties.$current_url = pageUrl;
+      }
+      if (event.event === '$web_vitals') {
+        for (const name of webVitalNames) {
+          const metric = event.properties[`$web_vitals_${name}_event`];
+          if (!isRecord(metric)) continue;
+          metric.$current_url = pageUrl;
+          delete metric.navigationURL;
+          delete metric.attribution;
+        }
       }
       return event;
     },
