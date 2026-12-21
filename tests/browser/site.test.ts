@@ -71,6 +71,18 @@ test('mobile navigation reaches the solutions and the homepage fits the screen',
   }
 });
 
+test('the homepage opens the standalone product demo', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(origin);
+    await page.getByRole('link', { name: 'Explore the product demo' }).click();
+    await page.waitForURL('**/demo/');
+    await page.getByRole('heading', { name: 'Security overview', exact: true }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
 test.each([
   { path: '/', source: 'homepage', useCase: 'agent-discovery', initial: '' },
   { path: '/solutions/use-cases/coding-agent-skills/', source: 'coding-agent-skills', useCase: 'coding-agent-skills', initial: 'coding-agent-skills' },
