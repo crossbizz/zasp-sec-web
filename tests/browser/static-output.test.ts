@@ -12,6 +12,8 @@ test('the static output links to real pages, anchors and assets', async () => {
 
   for (const file of files) {
     if (!file.endsWith('.html')) continue;
+    // The standalone demo renders its own layout and navigation in the browser.
+    if (file === 'demo/index.html') continue;
     const document = new JSDOM(await readFile(join(out, file), 'utf8')).window.document;
     expect(document.querySelectorAll('main h1'), file).toHaveLength(1);
     const route = '/' + file.replace(/index\.html$/, '');
